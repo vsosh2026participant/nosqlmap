@@ -1,0 +1,25 @@
+services:
+  web:
+    image: norm-cass-08-update-injection
+    build: .
+    volumes:
+      - .:/app
+    command: npm start
+    ports:
+      - "7008:3000"
+    depends_on:
+      cassandra:
+        condition: service_healthy
+    environment:
+      - CASSANDRA_CONTACT_POINTS=cassandra
+  cassandra:
+    image: cassandra:4.1
+    ports:
+      - "10049:9042"
+    environment:
+      - CASSANDRA_CLUSTER_NAME=TestCluster
+    healthcheck:
+      test: ["CMD-SHELL", "[ $$(nodetool statusgossip) = running ]"]
+      interval: 30s
+      timeout: 10s
+      retries: 5

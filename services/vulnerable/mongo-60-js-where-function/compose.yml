@@ -1,0 +1,17 @@
+services:
+  web:
+    image: vuln-mongo-60-js-where-function
+    build: .
+    volumes:
+      - .:/app
+    command: npm start
+    ports:
+      - "3068:3000"
+    depends_on:
+      - mongodb
+    environment:
+      - MONGO_URI=mongodb://mongodb:27017/testdb
+  mongodb:
+    image: mongo:6
+    ports:
+      - "27085:27017"

@@ -1,0 +1,17 @@
+services:
+  web:
+    image: vuln-mongo-49-command-injection
+    build: .
+    volumes:
+      - .:/app
+    command: npm start
+    ports:
+      - "3058:3000"
+    depends_on:
+      - mongodb
+    environment:
+      - MONGO_URI=mongodb://mongodb:27017/testdb
+  mongodb:
+    image: mongo:6
+    ports:
+      - "27075:27017"

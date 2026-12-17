@@ -1,0 +1,4 @@
+[2026-03-24 17:14:33] Starting test run: 79 scenarios, batches of 2
+[2026-03-24 17:14:33] Batch: ['mongo-01-auth-ne', 'mongo-02-auth-gt']
+[2026-03-24 17:15:42] Starting test run: 79 scenarios, batches of 2
+[2026-03-24 17:15:42] Batch: ['mongo-01-auth-ne', 'mongo-02-auth-gt']

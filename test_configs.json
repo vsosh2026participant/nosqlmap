@@ -1,0 +1,1994 @@
+{
+  "mongo-01-auth-ne": {
+    "vulnerable": {
+      "url": "http://localhost:3000/api/login",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password"
+      }
+    },
+    "normal": {
+      "url": "http://localhost:4000/api/login",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password"
+      }
+    }
+  },
+  "mongo-02-auth-gt": {
+    "vulnerable": {
+      "url": "http://localhost:3000/api/login",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password"
+      }
+    },
+    "normal": {
+      "url": "http://localhost:4000/api/login",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password"
+      }
+    }
+  },
+  "mongo-06-auth-in": {
+    "vulnerable": {
+      "url": "http://localhost:3003/api/login",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password"
+      }
+    },
+    "normal": {
+      "url": "http://localhost:4003/api/login",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password"
+      }
+    }
+  },
+  "mongo-16-extract-regex": {
+    "vulnerable": {
+      "url": "http://localhost:3004/api/user/search",
+      "method": "POST",
+      "data": {
+        "query": {
+          "test": "test"
+        }
+      }
+    },
+    "normal": {
+      "url": "http://localhost:4004/api/user/search",
+      "method": "POST",
+      "data": {
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "mongo-31-js-where": {
+    "vulnerable": {
+      "url": "http://localhost:3005/api/user/filter",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    },
+    "normal": {
+      "url": "http://localhost:4005/api/user/filter",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "mongo-03-auth-url": {
+    "vulnerable": {
+      "url": "http://localhost:3006/api/login?username=admin&password=password",
+      "method": "GET",
+      "data": null
+    },
+    "normal": {
+      "url": "http://localhost:4006/api/login?username=admin&password=password",
+      "method": "GET",
+      "data": null
+    }
+  },
+  "mongo-08-auth-or": {
+    "vulnerable": {
+      "url": "http://localhost:3007/api/login",
+      "method": "POST",
+      "data": {
+        "conditions": [
+          {
+            "test": "test"
+          }
+        ]
+      }
+    },
+    "normal": {
+      "url": "http://localhost:4007/api/login",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "mongo-12-auth-exists": {
+    "vulnerable": {
+      "url": "http://localhost:3008/api/login",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password"
+      }
+    },
+    "normal": {
+      "url": "http://localhost:4008/api/login",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password"
+      }
+    }
+  },
+  "mongo-21-extract-where-blind": {
+    "vulnerable": {
+      "url": "http://localhost:3009/api/check-user",
+      "method": "POST",
+      "data": {
+        "query": {
+          "test": "test"
+        }
+      }
+    },
+    "normal": {
+      "url": "http://localhost:4009/api/check-user",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "mongo-37-js-sleep": {
+    "vulnerable": {
+      "url": "http://localhost:3010/api/search",
+      "method": "POST",
+      "data": {
+        "filter": {
+          "test": "test"
+        }
+      }
+    },
+    "normal": {
+      "url": "http://localhost:4010/api/search",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "mongo-41-error-cast": {
+    "vulnerable": {
+      "url": "http://localhost:3011/api/user/test",
+      "method": "GET",
+      "data": null
+    },
+    "normal": {
+      "url": "http://localhost:4011/api/user/test",
+      "method": "GET",
+      "data": null
+    }
+  },
+  "mongo-13-auth-type": {
+    "vulnerable": {
+      "url": "http://localhost:3013/api/login",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password"
+      }
+    },
+    "normal": {
+      "url": "http://localhost:4013/api/login",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password"
+      }
+    }
+  },
+  "mongo-38-js-busy-wait": {
+    "vulnerable": {
+      "url": "http://localhost:3014/api/search",
+      "method": "POST",
+      "data": {
+        "filter": {
+          "test": "test"
+        }
+      }
+    },
+    "normal": {
+      "url": "http://localhost:4014/api/search",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "mongo-46-mod-operator": {
+    "vulnerable": {
+      "url": "http://localhost:3015/api/accounts",
+      "method": "POST",
+      "data": {
+        "query": {
+          "test": "test"
+        }
+      }
+    },
+    "normal": {
+      "url": "http://localhost:4015/api/accounts",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "mongo-07-auth-nin": {
+    "vulnerable": {
+      "url": "http://localhost:3016/api/login",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password"
+      }
+    },
+    "normal": {
+      "url": "http://localhost:4016/api/login",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password"
+      }
+    }
+  },
+  "mongo-10-auth-nor": {
+    "vulnerable": {
+      "url": "http://localhost:3017/api/login",
+      "method": "POST",
+      "data": {
+        "conditions": [
+          {
+            "test": "test"
+          }
+        ]
+      }
+    },
+    "normal": {
+      "url": "http://localhost:4017/api/login",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "mongo-14-auth-not": {
+    "vulnerable": {
+      "url": "http://localhost:3018/api/login",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password"
+      }
+    },
+    "normal": {
+      "url": "http://localhost:4018/api/login",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password"
+      }
+    }
+  },
+  "mongo-17-extract-leak": {
+    "vulnerable": {
+      "url": "http://localhost:3019/api/users/test",
+      "method": "GET",
+      "data": null
+    },
+    "normal": {
+      "url": "http://localhost:4019/api/users/test",
+      "method": "GET",
+      "data": null
+    }
+  },
+  "mongo-18-extract-gt": {
+    "vulnerable": {
+      "url": "http://localhost:3020/api/user/lookup",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    },
+    "normal": {
+      "url": "http://localhost:4020/api/user/lookup",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "mongo-22-extract-where-match": {
+    "vulnerable": {
+      "url": "http://localhost:3021/api/user/verify",
+      "method": "POST",
+      "data": {
+        "query": {
+          "test": "test"
+        }
+      }
+    },
+    "normal": {
+      "url": "http://localhost:4021/api/user/verify",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "mongo-23-extract-where-length": {
+    "vulnerable": {
+      "url": "http://localhost:3022/api/user/check",
+      "method": "POST",
+      "data": {
+        "query": {
+          "test": "test"
+        }
+      }
+    },
+    "normal": {
+      "url": "http://localhost:4022/api/user/check",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "mongo-24-extract-where-keys": {
+    "vulnerable": {
+      "url": "http://localhost:3023/api/user/query",
+      "method": "POST",
+      "data": {
+        "filter": {
+          "test": "test"
+        }
+      }
+    },
+    "normal": {
+      "url": "http://localhost:4023/api/user/query",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "mongo-25-extract-size": {
+    "vulnerable": {
+      "url": "http://localhost:3024/api/items",
+      "method": "POST",
+      "data": {
+        "query": {
+          "test": "test"
+        }
+      }
+    },
+    "normal": {
+      "url": "http://localhost:4024/api/items",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "mongo-32-js-quote-single": {
+    "vulnerable": {
+      "url": "http://localhost:3025/api/search?name=test",
+      "method": "GET",
+      "data": null
+    },
+    "normal": {
+      "url": "http://localhost:4025/api/search?name=test",
+      "method": "GET",
+      "data": null
+    }
+  },
+  "mongo-33-js-quote-double": {
+    "vulnerable": {
+      "url": "http://localhost:3026/api/search?name=test",
+      "method": "GET",
+      "data": null
+    },
+    "normal": {
+      "url": "http://localhost:4026/api/search?name=test",
+      "method": "GET",
+      "data": null
+    }
+  },
+  "mongo-34-js-comment": {
+    "vulnerable": {
+      "url": "http://localhost:3027/api/lookup",
+      "method": "POST",
+      "data": {
+        "name": "test"
+      }
+    },
+    "normal": {
+      "url": "http://localhost:4027/api/lookup",
+      "method": "POST",
+      "data": {
+        "name": "test"
+      }
+    }
+  },
+  "mongo-42-error-unknown-op": {
+    "vulnerable": {
+      "url": "http://localhost:3028/api/query",
+      "method": "POST",
+      "data": {
+        "filter": {
+          "test": "test"
+        }
+      }
+    },
+    "normal": {
+      "url": "http://localhost:4028/api/query",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "mongo-44-null-byte-regex": {
+    "vulnerable": {
+      "url": "http://localhost:3029/api/users?search=test",
+      "method": "GET",
+      "data": null
+    },
+    "normal": {
+      "url": "http://localhost:4029/api/users?search=test",
+      "method": "GET",
+      "data": null
+    }
+  },
+  "mongo-04-auth-array": {
+    "vulnerable": {
+      "url": "http://localhost:3030/api/login?username=admin&password=password",
+      "method": "GET",
+      "data": null
+    },
+    "normal": {
+      "url": "http://localhost:4030/api/login?username=admin&password=password",
+      "method": "GET",
+      "data": null
+    }
+  },
+  "mongo-05-auth-type-juggle": {
+    "vulnerable": {
+      "url": "http://localhost:3031/api/login",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password"
+      }
+    },
+    "normal": {
+      "url": "http://localhost:4031/api/login",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password"
+      }
+    }
+  },
+  "mongo-09-auth-and": {
+    "vulnerable": {
+      "url": "http://localhost:3032/api/auth",
+      "method": "POST",
+      "data": {
+        "query": {
+          "test": "test"
+        }
+      }
+    },
+    "normal": {
+      "url": "http://localhost:4032/api/auth",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "mongo-11-auth-jwt": {
+    "vulnerable": {
+      "url": "http://localhost:3033/api/verify-token",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    },
+    "normal": {
+      "url": "http://localhost:4033/api/verify-token",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "mongo-15-auth-xml": {
+    "vulnerable": {
+      "url": "http://localhost:3034/api/login/xml",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    },
+    "normal": {
+      "url": "http://localhost:4034/api/login/xml",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "mongo-19-extract-binary-search": {
+    "vulnerable": {
+      "url": "http://localhost:3035/api/user/verify-balance",
+      "method": "POST",
+      "data": {
+        "query": {
+          "test": "test"
+        }
+      }
+    },
+    "normal": {
+      "url": "http://localhost:4035/api/user/verify-balance",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "mongo-20-extract-token": {
+    "vulnerable": {
+      "url": "http://localhost:3036/api/reset-password/verify",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    },
+    "normal": {
+      "url": "http://localhost:4036/api/reset-password/verify",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "mongo-26-extract-expr": {
+    "vulnerable": {
+      "url": "http://localhost:3037/api/query",
+      "method": "POST",
+      "data": {
+        "filter": {
+          "test": "test"
+        }
+      }
+    },
+    "normal": {
+      "url": "http://localhost:4037/api/query",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "mongo-27-extract-match": {
+    "vulnerable": {
+      "url": "http://localhost:3038/api/stats",
+      "method": "POST",
+      "data": {
+        "filter": {
+          "test": "test"
+        }
+      }
+    },
+    "normal": {
+      "url": "http://localhost:4038/api/stats",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "mongo-28-extract-orderby": {
+    "vulnerable": {
+      "url": "http://localhost:3039/api/users/list",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    },
+    "normal": {
+      "url": "http://localhost:4039/api/users/list",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "mongo-29-extract-lookup": {
+    "vulnerable": {
+      "url": "http://localhost:3040/api/reports",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    },
+    "normal": {
+      "url": "http://localhost:4040/api/reports",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "mongo-30-extract-id-brute": {
+    "vulnerable": {
+      "url": "http://localhost:3041/api/user/exists",
+      "method": "POST",
+      "data": {
+        "query": {
+          "test": "test"
+        }
+      }
+    },
+    "normal": {
+      "url": "http://localhost:4041/api/user/exists",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "mongo-35-js-eval": {
+    "vulnerable": {
+      "url": "http://localhost:3042/api/eval",
+      "method": "POST",
+      "data": {
+        "code": "return true;"
+      }
+    },
+    "normal": {
+      "url": "http://localhost:4042/api/eval",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "mongo-36-js-timeout": {
+    "vulnerable": {
+      "url": "http://localhost:3043/api/timeout",
+      "method": "POST",
+      "data": {
+        "code": "return true;"
+      }
+    },
+    "normal": {
+      "url": "http://localhost:4043/api/timeout",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "mongo-39-js-mapreduce": {
+    "vulnerable": {
+      "url": "http://localhost:3044/api/mapreduce",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    },
+    "normal": {
+      "url": "http://localhost:4044/api/mapreduce",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "mongo-40-js-var-override": {
+    "vulnerable": {
+      "url": "http://localhost:3045/api/check",
+      "method": "POST",
+      "data": {
+        "val": "test"
+      }
+    },
+    "normal": {
+      "url": "http://localhost:4045/api/check",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "mongo-43-schema-bypass": {
+    "vulnerable": {
+      "url": "http://localhost:3046/api/validate",
+      "method": "POST",
+      "data": {
+        "schema": {
+          "test": "test"
+        }
+      }
+    },
+    "normal": {
+      "url": "http://localhost:4046/api/validate",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "mongo-45-hpp": {
+    "vulnerable": {
+      "url": "http://localhost:3047/api/search?q=test",
+      "method": "GET",
+      "data": null
+    },
+    "normal": {
+      "url": "http://localhost:4047/api/search?q=test",
+      "method": "GET",
+      "data": null
+    }
+  },
+  "mongo-48-prototype-pollution": {
+    "vulnerable": {
+      "url": "http://localhost:3048/api/merge",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    },
+    "normal": {
+      "url": "http://localhost:4048/api/merge",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "mongo-50-dos-regex": {
+    "vulnerable": {
+      "url": "http://localhost:3049/api/regex",
+      "method": "POST",
+      "data": {
+        "regex": "test"
+      }
+    },
+    "normal": {
+      "url": "http://localhost:4049/api/regex",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "es-01-query-dsl": {
+    "vulnerable": {
+      "url": "http://localhost:5001/api/search",
+      "method": "POST",
+      "data": {
+        "query": {
+          "test": "test"
+        }
+      }
+    },
+    "normal": {
+      "url": "http://localhost:6001/api/search",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "es-04-wildcard-leak": {
+    "vulnerable": {
+      "url": "http://localhost:5002/api/users/test",
+      "method": "GET",
+      "data": null
+    },
+    "normal": {
+      "url": "http://localhost:6002/api/users/test",
+      "method": "GET",
+      "data": null
+    }
+  },
+  "mongo-47-unicode-bypass": {
+    "vulnerable": {
+      "url": "http://localhost:3057/api/login",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    },
+    "normal": {
+      "url": "http://localhost:4057/api/login",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "mongo-49-command-injection": {
+    "vulnerable": {
+      "url": "http://localhost:3058/api/run",
+      "method": "POST",
+      "data": {
+        "code": "return true;"
+      }
+    },
+    "normal": {
+      "url": "http://localhost:4058/api/run",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "mongo-51-auth-eq": {
+    "vulnerable": {
+      "url": "http://localhost:3059/api/login",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    },
+    "normal": {
+      "url": "http://localhost:4059/api/login",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "mongo-52-extract-all": {
+    "vulnerable": {
+      "url": "http://localhost:3060/api/search/tags",
+      "method": "POST",
+      "data": {
+        "tags": [
+          "test"
+        ]
+      }
+    },
+    "normal": {
+      "url": "http://localhost:4060/api/search/tags",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "mongo-53-extract-elemMatch": {
+    "vulnerable": {
+      "url": "http://localhost:3061/api/search",
+      "method": "POST",
+      "data": {
+        "query": {
+          "test": "test"
+        }
+      }
+    },
+    "normal": {
+      "url": "http://localhost:4061/api/search",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "mongo-54-js-where-logic": {
+    "vulnerable": {
+      "url": "http://localhost:3062/api/check",
+      "method": "POST",
+      "data": {
+        "filter": {
+          "test": "test"
+        }
+      }
+    },
+    "normal": {
+      "url": "http://localhost:4062/api/check",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "mongo-55-error-syntax": {
+    "vulnerable": {
+      "url": "http://localhost:3063/api/raw",
+      "method": "POST",
+      "data": {
+        "str": "{\"test\":\"test\"}"
+      }
+    },
+    "normal": {
+      "url": "http://localhost:4063/api/raw",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "mongo-56-auth-regex-dos": {
+    "vulnerable": {
+      "url": "http://localhost:3064/api/login",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    },
+    "normal": {
+      "url": "http://localhost:4064/api/login",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "mongo-57-extract-where-blind-time": {
+    "vulnerable": {
+      "url": "http://localhost:3065/api/user/query",
+      "method": "POST",
+      "data": {
+        "filter": {
+          "test": "test"
+        }
+      }
+    },
+    "normal": {
+      "url": "http://localhost:4065/api/user/query",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "mongo-58-auth-bypass-mixed": {
+    "vulnerable": {
+      "url": "http://localhost:3066/api/login",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    },
+    "normal": {
+      "url": "http://localhost:4066/api/login",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "mongo-59-extract-regex-ignorecase": {
+    "vulnerable": {
+      "url": "http://localhost:3067/api/search",
+      "method": "POST",
+      "data": {
+        "query": {
+          "test": "test"
+        }
+      }
+    },
+    "normal": {
+      "url": "http://localhost:4067/api/search",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "mongo-60-js-where-function": {
+    "vulnerable": {
+      "url": "http://localhost:3068/api/filter",
+      "method": "POST",
+      "data": {
+        "filter": {
+          "test": "test"
+        }
+      }
+    },
+    "normal": {
+      "url": "http://localhost:4068/api/filter",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "mongo-61-auth-bypass-empty-array": {
+    "vulnerable": {
+      "url": "http://localhost:3069/api/login",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    },
+    "normal": {
+      "url": "http://localhost:4069/api/login",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "redis-02-eval-lua": {
+    "vulnerable": {
+      "url": "http://localhost:4000/api/lua",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    },
+    "normal": {
+      "url": "http://localhost:5000/api/lua",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "redis-05-keys-leak": {
+    "vulnerable": {
+      "url": "http://localhost:4002/api/search?pattern=test",
+      "method": "GET",
+      "data": null
+    },
+    "normal": {
+      "url": "http://localhost:5002/api/search?pattern=test",
+      "method": "GET",
+      "data": null
+    }
+  },
+  "redis-01-crlf-ssrf": {
+    "vulnerable": {
+      "url": "http://localhost:4003/api/cache",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    },
+    "normal": {
+      "url": "http://localhost:5003/api/cache",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "redis-06-config-set": {
+    "vulnerable": {
+      "url": "http://localhost:4004/api/admin/config",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    },
+    "normal": {
+      "url": "http://localhost:5004/api/admin/config",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "redis-07-cache-poisoning": {
+    "vulnerable": {
+      "url": "http://localhost:4005/api/user/profile",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    },
+    "normal": {
+      "url": "http://localhost:5005/api/user/profile",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "redis-03-flushall": {
+    "vulnerable": {
+      "url": "http://localhost:4006/api/cache/clear",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    },
+    "normal": {
+      "url": "http://localhost:5006/api/cache/clear",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "redis-04-script-load": {
+    "vulnerable": {
+      "url": "http://localhost:4007/api/script",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    },
+    "normal": {
+      "url": "http://localhost:5007/api/script",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "redis-08-slaveof": {
+    "vulnerable": {
+      "url": "http://localhost:4008/api/cluster/join",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    },
+    "normal": {
+      "url": "http://localhost:5008/api/cluster/join",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "redis-09-dos-debug": {
+    "vulnerable": {
+      "url": "http://localhost:4009/api/debug",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    },
+    "normal": {
+      "url": "http://localhost:5009/api/debug",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "redis-10-info-leak": {
+    "vulnerable": {
+      "url": "http://localhost:4010/api/health",
+      "method": "GET",
+      "data": null
+    },
+    "normal": {
+      "url": "http://localhost:5010/api/health",
+      "method": "GET",
+      "data": null
+    }
+  },
+  "es-03-regex-query": {
+    "vulnerable": {
+      "url": "http://localhost:5003/api/search/regex",
+      "method": "POST",
+      "data": {
+        "query": {
+          "test": "test"
+        }
+      }
+    },
+    "normal": {
+      "url": "http://localhost:6003/api/search/regex",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "es-02-boolean-query": {
+    "vulnerable": {
+      "url": "http://localhost:5004/api/search/bool",
+      "method": "POST",
+      "data": {
+        "filter": {
+          "test": "test"
+        }
+      }
+    },
+    "normal": {
+      "url": "http://localhost:6004/api/search/bool",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "es-05-script-rce": {
+    "vulnerable": {
+      "url": "http://localhost:5005/api/compute",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    },
+    "normal": {
+      "url": "http://localhost:6005/api/compute",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "es-06-painless-leak": {
+    "vulnerable": {
+      "url": "http://localhost:5006/api/custom-sort",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    },
+    "normal": {
+      "url": "http://localhost:6006/api/custom-sort",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "es-07-size-dos": {
+    "vulnerable": {
+      "url": "http://localhost:5007/api/list",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    },
+    "normal": {
+      "url": "http://localhost:6007/api/list",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "es-08-query-string": {
+    "vulnerable": {
+      "url": "http://localhost:5008/api/query?q=test",
+      "method": "GET",
+      "data": null
+    },
+    "normal": {
+      "url": "http://localhost:6008/api/query?q=test",
+      "method": "GET",
+      "data": null
+    }
+  },
+  "es-09-aggregation-leak": {
+    "vulnerable": {
+      "url": "http://localhost:5009/api/stats",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    },
+    "normal": {
+      "url": "http://localhost:6009/api/stats",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "es-10-mapping-leak": {
+    "vulnerable": {
+      "url": "http://localhost:5010/api/debug/test",
+      "method": "GET",
+      "data": null
+    },
+    "normal": {
+      "url": "http://localhost:6010/api/debug/test",
+      "method": "GET",
+      "data": null
+    }
+  },
+  "cass-01-basic-cqli": {
+    "vulnerable": {
+      "url": "http://localhost:6001/api/login",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password"
+      }
+    },
+    "normal": {
+      "url": "http://localhost:7001/api/login",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password"
+      }
+    }
+  },
+  "cass-02-in-operator": {
+    "vulnerable": {
+      "url": "http://localhost:6002/api/users?user=test",
+      "method": "GET",
+      "data": null
+    },
+    "normal": {
+      "url": "http://localhost:7002/api/users?user=test",
+      "method": "GET",
+      "data": null
+    }
+  },
+  "cass-03-system-peers": {
+    "vulnerable": {
+      "url": "http://localhost:6003/api/query",
+      "method": "POST",
+      "data": {
+        "name": "test"
+      }
+    },
+    "normal": {
+      "url": "http://localhost:7003/api/query",
+      "method": "POST",
+      "data": {
+        "name": "test"
+      }
+    }
+  },
+  "cass-04-keyspaces-leak": {
+    "vulnerable": {
+      "url": "http://localhost:6004/api/search/test",
+      "method": "GET",
+      "data": null
+    },
+    "normal": {
+      "url": "http://localhost:7004/api/search/test",
+      "method": "GET",
+      "data": null
+    }
+  },
+  "cass-05-allow-filtering": {
+    "vulnerable": {
+      "url": "http://localhost:6005/api/users/filter",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    },
+    "normal": {
+      "url": "http://localhost:7005/api/users/filter",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "cass-06-blind-token": {
+    "vulnerable": {
+      "url": "http://localhost:6006/api/user/exists",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    },
+    "normal": {
+      "url": "http://localhost:7006/api/user/exists",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "cass-07-drop-keyspace": {
+    "vulnerable": {
+      "url": "http://localhost:6007/api/admin/run",
+      "method": "POST",
+      "data": {
+        "cmd": "test"
+      }
+    },
+    "normal": {
+      "url": "http://localhost:7007/api/admin/run",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "cass-08-update-injection": {
+    "vulnerable": {
+      "url": "http://localhost:6008/api/profile/update",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    },
+    "normal": {
+      "url": "http://localhost:7008/api/profile/update",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "cass-09-error-cql": {
+    "vulnerable": {
+      "url": "http://localhost:6009/api/user/test",
+      "method": "GET",
+      "data": null
+    },
+    "normal": {
+      "url": "http://localhost:7009/api/user/test",
+      "method": "GET",
+      "data": null
+    }
+  },
+  "cass-10-time-based": {
+    "vulnerable": {
+      "url": "http://localhost:6010/api/search/advanced",
+      "method": "POST",
+      "data": {
+        "query": {
+          "test": "test"
+        }
+      }
+    },
+    "normal": {
+      "url": "http://localhost:7010/api/search/advanced",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "mongo-62-auth-regex-anchor": {
+    "vulnerable": {
+      "url": "http://localhost:3012/api/login",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password"
+      }
+    },
+    "normal": {
+      "url": "http://localhost:4012/api/login",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password"
+      }
+    }
+  },
+  "mongo-63-auth-array-in": {
+    "vulnerable": {
+      "url": "http://localhost:3050/api/login",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password"
+      }
+    },
+    "normal": {
+      "url": "http://localhost:4050/api/login",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password"
+      }
+    }
+  },
+  "mongo-64-extract-regex-blind": {
+    "vulnerable": {
+      "url": "http://localhost:3051/api/user/check",
+      "method": "POST",
+      "data": {
+        "query": {
+          "test": "test"
+        }
+      }
+    },
+    "normal": {
+      "url": "http://localhost:4051/api/user/check",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "mongo-65-extract-js-keys": {
+    "vulnerable": {
+      "url": "http://localhost:3052/api/user/filter",
+      "method": "POST",
+      "data": {
+        "filter": {
+          "test": "test"
+        }
+      }
+    },
+    "normal": {
+      "url": "http://localhost:4052/api/user/filter",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "mongo-66-extract-sort": {
+    "vulnerable": {
+      "url": "http://localhost:3053/api/users?sortBy=test",
+      "method": "GET",
+      "data": null
+    },
+    "normal": {
+      "url": "http://localhost:4053/api/users?sortBy=test",
+      "method": "GET",
+      "data": null
+    }
+  },
+  "mongo-67-js-comment-bypass": {
+    "vulnerable": {
+      "url": "http://localhost:3054/api/search?name=test",
+      "method": "GET",
+      "data": null
+    },
+    "normal": {
+      "url": "http://localhost:4054/api/search?name=test",
+      "method": "GET",
+      "data": null
+    }
+  },
+  "mongo-68-error-type": {
+    "vulnerable": {
+      "url": "http://localhost:3055/api/user/info",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    },
+    "normal": {
+      "url": "http://localhost:4055/api/user/info",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  },
+  "mongo-69-mod-data": {
+    "vulnerable": {
+      "url": "http://localhost:3056/api/user/update",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    },
+    "normal": {
+      "url": "http://localhost:4056/api/user/update",
+      "method": "POST",
+      "data": {
+        "username": "admin",
+        "password": "password",
+        "query": {
+          "test": "test"
+        }
+      }
+    }
+  }
+}

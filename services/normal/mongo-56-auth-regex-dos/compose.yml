@@ -1,0 +1,17 @@
+services:
+  web:
+    image: norm-mongo-56-auth-regex-dos
+    build: .
+    volumes:
+      - .:/app
+    command: npm start
+    ports:
+      - "4064:3000"
+    depends_on:
+      - mongodb
+    environment:
+      - MONGO_URI=mongodb://mongodb:27017/testdb
+  mongodb:
+    image: mongo:6
+    ports:
+      - "28081:27017"

@@ -1,0 +1,4 @@
+parallel-compiler = true
+
+[build]
+rustflags = ["-Z", "macro-backtrace"]

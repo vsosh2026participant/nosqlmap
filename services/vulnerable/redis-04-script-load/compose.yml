@@ -1,0 +1,17 @@
+services:
+  web:
+    image: vuln-redis-04-script-load
+    build: .
+    volumes:
+      - .:/app
+    command: npm start
+    ports:
+      - "4007:3000"
+    depends_on:
+      - redis
+    environment:
+      - REDIS_URL=redis://redis:6379
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6407:6379"

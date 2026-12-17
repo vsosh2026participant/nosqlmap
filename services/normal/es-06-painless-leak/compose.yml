@@ -1,0 +1,26 @@
+services:
+  web:
+    image: norm-es-06-painless-leak
+    build: .
+    volumes:
+      - .:/app
+    command: npm start
+    ports:
+      - "6006:3000"
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    environment:
+      - ES_NODE=http://elasticsearch:9200
+  elasticsearch:
+    image: elasticsearch:8.12.0
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+    ports:
+      - "10206:9200"
+    healthcheck:
+      test: ["CMD", "curl", "-s", "-f", "http://localhost:9200/_cat/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10

@@ -1,0 +1,17 @@
+services:
+  web:
+    image: vuln-mongo-43-schema-bypass
+    build: .
+    volumes:
+      - .:/app
+    command: npm start
+    ports:
+      - "3046:3000"
+    depends_on:
+      - mongodb
+    environment:
+      - MONGO_URI=mongodb://mongodb:27017/testdb
+  mongodb:
+    image: mongo:6
+    ports:
+      - "27063:27017"

@@ -1,0 +1,25 @@
+services:
+  web:
+    image: vuln-cass-10-time-based
+    build: .
+    volumes:
+      - .:/app
+    command: npm start
+    ports:
+      - "6010:3000"
+    depends_on:
+      cassandra:
+        condition: service_healthy
+    environment:
+      - CASSANDRA_CONTACT_POINTS=cassandra
+  cassandra:
+    image: cassandra:4.1
+    ports:
+      - "9051:9042"
+    environment:
+      - CASSANDRA_CLUSTER_NAME=TestCluster
+    healthcheck:
+      test: ["CMD-SHELL", "[ $$(nodetool statusgossip) = running ]"]
+      interval: 30s
+      timeout: 10s
+      retries: 5

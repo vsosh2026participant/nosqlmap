@@ -1,0 +1,17 @@
+services:
+  web:
+    image: norm-redis-09-dos-debug
+    build: .
+    volumes:
+      - .:/app
+    command: npm start
+    ports:
+      - "5009:3000"
+    depends_on:
+      - redis
+    environment:
+      - REDIS_URL=redis://redis:6379
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "7409:6379"

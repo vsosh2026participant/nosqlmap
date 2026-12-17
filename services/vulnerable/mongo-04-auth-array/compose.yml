@@ -1,0 +1,17 @@
+services:
+  web:
+    image: vuln-mongo-04-auth-array
+    build: .
+    volumes:
+      - .:/app
+    command: npm start
+    ports:
+      - "3030:3000"
+    depends_on:
+      - mongodb
+    environment:
+      - MONGO_URI=mongodb://mongodb:27017/testdb
+  mongodb:
+    image: mongo:6
+    ports:
+      - "27047:27017"

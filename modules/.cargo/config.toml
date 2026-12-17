@@ -1,0 +1,5 @@
+parallel-compiler = true
+
+[build]
+target = "wasm32-wasip2"
+rustflags = ["-Z", "macro-backtrace"]

@@ -1,0 +1,28 @@
+[package]
+name = "nosqlmap-module-api"
+version = "0.0.1"
+publish.workspace = true
+license-file.workspace = true
+edition.workspace = true
+
+[dependencies]
+nosqlmap-module-api-proc-macros = { path = "./proc-macros" }
+nosqlmap-module.workspace = true
+
+anyhow.workspace = true
+reqwest.workspace = true
+rmp-serde.workspace = true
+serde.workspace = true
+regex = "1.10"
+
+derive_more = { version = "2.1", features = ["display"] }
+http = "1.4"
+http-serde = "2.1"
+thiserror = "2.0"
+wit-bindgen = { version = "0.50", features = ["async-spawn"] }
+
+[package.metadata.component]
+target = { path = "wit" }
+
+[lints]
+workspace = true

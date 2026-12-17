@@ -1,0 +1,17 @@
+services:
+  web:
+    image: norm-mongo-68-error-type
+    build: .
+    volumes:
+      - .:/app
+    command: npm start
+    ports:
+      - "4055:3000"
+    depends_on:
+      - mongodb
+    environment:
+      - MONGO_URI=mongodb://mongodb:27017/testdb
+  mongodb:
+    image: mongo:6
+    ports:
+      - "28072:27017"

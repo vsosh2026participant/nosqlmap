@@ -1,0 +1,17 @@
+services:
+  web:
+    image: norm-mongo-57-extract-where-blind-time
+    build: .
+    volumes:
+      - .:/app
+    command: npm start
+    ports:
+      - "4065:3000"
+    depends_on:
+      - mongodb
+    environment:
+      - MONGO_URI=mongodb://mongodb:27017/testdb
+  mongodb:
+    image: mongo:6
+    ports:
+      - "28082:27017"

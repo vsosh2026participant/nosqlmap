@@ -1,0 +1,13 @@
+{
+  "name": "nosqlmap-cassandra-service",
+  "version": "1.0.0",
+  "description": "Cassandra test service for nosqlmap",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.1",
+    "cassandra-driver": "^4.7.2"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "nosqlmap-es-service",
+  "version": "1.0.0",
+  "description": "Elasticsearch test service for nosqlmap",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.1",
+    "@elastic/elasticsearch": "^8.12.0"
+  }
+}

@@ -1,0 +1,17 @@
+services:
+  web:
+    image: norm-mongo-22-extract-where-match
+    build: .
+    volumes:
+      - .:/app
+    command: npm start
+    ports:
+      - "4021:3000"
+    depends_on:
+      - mongodb
+    environment:
+      - MONGO_URI=mongodb://mongodb:27017/testdb
+  mongodb:
+    image: mongo:6
+    ports:
+      - "28038:27017"

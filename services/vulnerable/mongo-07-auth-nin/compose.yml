@@ -1,0 +1,17 @@
+services:
+  web:
+    image: vuln-mongo-07-auth-nin
+    build: .
+    volumes:
+      - .:/app
+    command: npm start
+    ports:
+      - "3016:3000"
+    depends_on:
+      - mongodb
+    environment:
+      - MONGO_URI=mongodb://mongodb:27017/testdb
+  mongodb:
+    image: mongo:6
+    ports:
+      - "27033:27017"

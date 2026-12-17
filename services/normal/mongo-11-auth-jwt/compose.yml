@@ -1,0 +1,17 @@
+services:
+  web:
+    image: norm-mongo-11-auth-jwt
+    build: .
+    volumes:
+      - .:/app
+    command: npm start
+    ports:
+      - "4033:3000"
+    depends_on:
+      - mongodb
+    environment:
+      - MONGO_URI=mongodb://mongodb:27017/testdb
+  mongodb:
+    image: mongo:6
+    ports:
+      - "28050:27017"

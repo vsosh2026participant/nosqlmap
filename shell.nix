@@ -9,6 +9,7 @@
   packages = with pkgs; [
     (rust-bin.nightly.latest.default.override {
       extensions = ["rust-src"];
+      targets = ["wasm32-wasip2"];
     })
 
     just
@@ -16,8 +17,13 @@
     watchexec
     cargo-udeps
     cargo-audit
-    cargo-tarpaulin
-    pycobertura
+    sqlmap
+    
+    (python3.withPackages (ps: with ps; [
+      matplotlib
+      pandas
+      tabulate
+    ]))
   ];
 
   libraries = with pkgs; [

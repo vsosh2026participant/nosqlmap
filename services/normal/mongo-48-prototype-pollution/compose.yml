@@ -1,0 +1,17 @@
+services:
+  web:
+    image: norm-mongo-48-prototype-pollution
+    build: .
+    volumes:
+      - .:/app
+    command: npm start
+    ports:
+      - "4048:3000"
+    depends_on:
+      - mongodb
+    environment:
+      - MONGO_URI=mongodb://mongodb:27017/testdb
+  mongodb:
+    image: mongo:6
+    ports:
+      - "28065:27017"

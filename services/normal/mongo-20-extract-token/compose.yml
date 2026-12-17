@@ -1,0 +1,17 @@
+services:
+  web:
+    image: norm-mongo-20-extract-token
+    build: .
+    volumes:
+      - .:/app
+    command: npm start
+    ports:
+      - "4036:3000"
+    depends_on:
+      - mongodb
+    environment:
+      - MONGO_URI=mongodb://mongodb:27017/testdb
+  mongodb:
+    image: mongo:6
+    ports:
+      - "28053:27017"

@@ -1,0 +1,17 @@
+services:
+  web:
+    image: vuln-redis-02-eval-lua
+    build: .
+    volumes:
+      - .:/app
+    command: npm start
+    ports:
+      - "4000:3000"
+    depends_on:
+      - redis
+    environment:
+      - REDIS_URL=redis://redis:6379
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "63791:6379"

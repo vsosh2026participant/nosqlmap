@@ -1,0 +1,45 @@
+package nosqlmap:module;
+
+world module {
+    enum request-function-error {
+        not-found,
+        forbidden
+    }
+
+    import request-function: func(
+      module-id: string,
+      function-name: string
+    ) -> result<u64, request-function-error>;
+
+    import call-function: func(
+      function-id: u64,
+      args: list<u8>
+    ) -> result<list<u8>, list<u8>>;
+
+    import execute-injection: func(
+      provider: string,
+      handle: u64,
+      payload: list<u8>
+    ) -> result<list<u8>, list<u8>>;
+
+    export init-module: func();
+
+    export function-call: func(
+      caller-id: string,
+      function-name: string,
+      args: list<u8>
+    ) -> result<list<u8>, list<u8>>;
+
+    export discover: func(
+      input: list<u8>
+    ) -> result<list<u8>, list<u8>>;
+
+    export explore: func(
+      target: list<u8>
+    ) -> result<list<u8>, list<u8>>;
+
+    export generate-repro: func(
+      handle: u64,
+      payload: list<u8>
+    ) -> result<string, list<u8>>;
+}

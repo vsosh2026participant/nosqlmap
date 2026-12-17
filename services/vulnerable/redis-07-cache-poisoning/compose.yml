@@ -1,0 +1,17 @@
+services:
+  web:
+    image: vuln-redis-07-cache-poisoning
+    build: .
+    volumes:
+      - .:/app
+    command: npm start
+    ports:
+      - "4005:3000"
+    depends_on:
+      - redis
+    environment:
+      - REDIS_URL=redis://redis:6379
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6405:6379"

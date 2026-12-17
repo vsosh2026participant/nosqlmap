@@ -1,0 +1,17 @@
+services:
+  web:
+    image: vuln-mongo-30-extract-id-brute
+    build: .
+    volumes:
+      - .:/app
+    command: npm start
+    ports:
+      - "3041:3000"
+    depends_on:
+      - mongodb
+    environment:
+      - MONGO_URI=mongodb://mongodb:27017/testdb
+  mongodb:
+    image: mongo:6
+    ports:
+      - "27058:27017"
