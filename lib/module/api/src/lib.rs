@@ -23,6 +23,7 @@ pub mod discovery;
 pub mod functions;
 mod infallible;
 mod module_mod;
+pub mod report;
 pub mod wit_helpers;
 
 #[cfg(target_arch = "wasm32")]

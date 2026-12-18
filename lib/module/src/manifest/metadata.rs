@@ -25,6 +25,22 @@ pub struct ModuleMetadata {
     pub can_discover: bool,
     #[serde(default)]
     pub can_explore: bool,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub consumes: Vec<StateProtocol>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub produces: Vec<StateProtocol>,
+}
+
+#[derive(Debug, PartialEq, Eq, Clone, Serialize, Deserialize)]
+pub struct StateProtocol {
+    pub protocol: String,
+    pub version: u32,
+}
+
+impl StateProtocol {
+    pub fn matches(&self, protocol: &str, version: u32) -> bool {
+        self.protocol == protocol && self.version == version
+    }
 }
 
 #[derive(

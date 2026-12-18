@@ -3,13 +3,18 @@ use std::collections::HashMap;
 use module_host::ModuleHost;
 use nosqlmap_module_api::{
     discovery::{DiscoveryInput, DiscoveryOutput, EntryPoint},
+    report::ENTRY_POINTS_PROTOCOL,
     rmp_serde,
 };
 use tracing::{info, warn};
 
-use crate::cli::Cli;
+use crate::{cli::Cli, session::SessionManager, state::PointDescription};
 
-pub async fn run_discovery(args: &Cli, host: &ModuleHost) -> Vec<EntryPoint> {
+pub async fn run_discovery(
+    args: &Cli,
+    host: &ModuleHost,
+    session: &mut SessionManager,
+) -> anyhow::Result<Vec<EntryPoint>> {
     info!("Phase 1: Discovery. Identifying parameters and endpoints...");
 
     let mut headers = HashMap::new();
@@ -47,6 +52,16 @@ pub async fn run_discovery(args: &Cli, host: &ModuleHost) -> Vec<EntryPoint> {
                 if let Ok(output) =
                     rmp_serde::from_slice::<DiscoveryOutput>(&points_bytes)
                 {
+                    let descriptions: Vec<_> = output
+                        .entry_points
+                        .iter()
+                        .map(PointDescription::from)
+                        .collect();
+                    session.record_module_output(
+                        manifest,
+                        ENTRY_POINTS_PROTOCOL,
+                        &descriptions,
+                    )?;
                     for mut ep in output.entry_points {
                         info!(
                             "found injectable parameter: '{}' (via {})",
@@ -77,7 +92,7 @@ pub async fn run_discovery(args: &Cli, host: &ModuleHost) -> Vec<EntryPoint> {
         }
     }
 
-    all_points
+    Ok(all_points)
 }
 
 pub fn format_error(bytes: &[u8]) -> String {

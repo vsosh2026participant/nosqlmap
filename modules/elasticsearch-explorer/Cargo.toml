@@ -22,6 +22,7 @@ name = "Elasticsearch Vulnerability Explorer"
 schema_version = 1
 capabilities = []
 can_explore = true
+produces = [{ protocol = "scan-observations", version = 1 }]
 
 [package.metadata.nosqlmap.dependencies]
 nosqlmap = { version = "0.0.1" }

@@ -2,8 +2,8 @@ mod cli;
 mod logger;
 mod pipeline;
 mod report;
-mod reproduce;
 mod session;
+mod state;
 
 use anyhow::{Result, anyhow};
 use chrono::Local;
@@ -125,7 +125,6 @@ async fn run_app(args: Cli, url: String) -> Result<()> {
 
     if args.request.data.is_some()
         && !args.general.batch
-        && session_mgr.session.entry_points.is_empty()
         && !ask_user_confirm(
             "JSON data found in body. Do you want to process it?",
             true,
@@ -135,7 +134,7 @@ async fn run_app(args: Cli, url: String) -> Result<()> {
         return Ok(());
     }
 
-    run_scan_pipeline(&args, &host, &mut session_mgr, &output_dir).await?;
+    run_scan_pipeline(&args, &host, &mut session_mgr).await?;
 
     Ok(())
 }

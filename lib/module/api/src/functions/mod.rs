@@ -23,6 +23,12 @@ impl From<Identifier> for Function {
 
 pub struct FunctionValue(Vec<u8>);
 
+impl FunctionValue {
+    pub fn as_bytes(&self) -> &[u8] {
+        &self.0
+    }
+}
+
 impl From<Vec<u8>> for FunctionValue {
     fn from(serialized: Vec<u8>) -> Self {
         Self(serialized)

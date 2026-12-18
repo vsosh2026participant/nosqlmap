@@ -1,0 +1,11 @@
+[package]
+name = "text-reporter"
+version = "0.0.1"
+publish.workspace = true
+edition.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+nosqlmap-module-api.workspace = true

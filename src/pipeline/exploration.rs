@@ -1,8 +1,10 @@
-use std::sync::Arc;
+use std::{collections::BTreeMap, sync::Arc};
 
 use module_host::ModuleHost;
 use nosqlmap_module_api::{
+    Identifier,
     discovery::{EntryPoint, Observation},
+    report::{CheckOutcome, CheckResult, ObservationSummary},
     rmp_serde,
 };
 use tokio::task::JoinSet;
@@ -13,23 +15,18 @@ use crate::cli::{Cli, EntryPointExt};
 
 pub type Finding = (EntryPoint, Observation);
 
-pub enum CheckOutcome {
-    Indicated,
-    NoIndicators,
-    NotChecked(String),
-}
-
-pub struct CheckResult {
-    pub point: String,
-    pub module: Option<String>,
-    pub outcome: CheckOutcome,
+#[derive(Default)]
+pub struct ExplorationResult {
+    pub findings: Vec<Finding>,
+    pub checks: Vec<CheckResult>,
+    pub observations: BTreeMap<Identifier, Vec<ObservationSummary>>,
 }
 
 pub async fn run_exploration(
     args: &Cli,
     host: &ModuleHost,
     entry_points: Vec<EntryPoint>,
-) -> (Vec<Finding>, Vec<CheckResult>) {
+) -> ExplorationResult {
     info!("Phase 2: Exploration. Testing vulnerabilities...");
 
     let mut join_set = JoinSet::new();
@@ -46,6 +43,7 @@ pub async fn run_exploration(
         join_set.spawn(async move {
             let mut findings = Vec::new();
             let mut checks = Vec::new();
+            let mut summaries = BTreeMap::<_, Vec<_>>::new();
 
             for (manifest, module) in modules.as_ref() {
                 if !manifest.metadata.can_explore { continue; }
@@ -58,7 +56,13 @@ pub async fn run_exploration(
                 let outcome = match module.call_explore(ep_bytes.clone()).await {
                     Ok(Ok(obs_bytes)) => {
                         if let Ok(observations) = rmp_serde::from_slice::<Vec<Observation>>(&obs_bytes) {
+                            let summaries = summaries.entry(manifest.metadata.id).or_default();
                             for obs in observations {
+                                summaries.push(ObservationSummary {
+                                    point: ep_name.clone(),
+                                    title: obs.title.clone(),
+                                    description: obs.description.clone(),
+                                });
                                 if obs.is_vulnerable {
                                     error!("Potential NoSQL injection identified: {}", obs.title);
                                     info!("Parameter: {} ({})", ep_name, ep_type);
@@ -92,24 +96,30 @@ pub async fn run_exploration(
                     outcome: CheckOutcome::NotChecked("no exploration module loaded".into()),
                 });
             }
-            (findings, checks)
+            ExplorationResult { findings, checks, observations: summaries }
         });
     }
 
-    let mut total_findings = Vec::new();
-    let mut total_checks = Vec::new();
+    let mut result = ExplorationResult::default();
     while let Some(res) = join_set.join_next().await {
         match res {
-            Ok((findings, checks)) => {
-                total_findings.extend(findings);
-                total_checks.extend(checks);
+            Ok(batch) => {
+                result.findings.extend(batch.findings);
+                result.checks.extend(batch.checks);
+                for (producer, observations) in batch.observations {
+                    result
+                        .observations
+                        .entry(producer)
+                        .or_default()
+                        .extend(observations);
+                }
             },
-            Err(err) => total_checks.push(CheckResult {
+            Err(err) => result.checks.push(CheckResult {
                 point: "unknown".into(),
                 module: None,
                 outcome: CheckOutcome::NotChecked(err.to_string()),
             }),
         }
     }
-    (total_findings, total_checks)
+    result
 }

@@ -1,0 +1,13 @@
+[metadata]
+id = "text-reporter"
+name = "Text report"
+version = "0.0.1"
+schema_version = 1
+consumes = [{ protocol = "scan-report", version = 1 }]
+produces = [{ protocol = "text-report", version = 1 }]
+
+[dependencies.nosqlmap]
+version = "0.0.1"
+
+[exports]
+functions = ["render-report-v1"]

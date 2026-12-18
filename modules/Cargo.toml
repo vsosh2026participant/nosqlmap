@@ -5,7 +5,8 @@ members = [
     "./mongodb-explorer",
     "./redis-explorer",
     "./cassandra-explorer",
-    "./elasticsearch-explorer"
+    "./elasticsearch-explorer",
+    "./text-reporter",
 ]
 
 [workspace.package]

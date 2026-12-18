@@ -2,11 +2,11 @@ pub mod discovery;
 pub mod exploration;
 pub mod request_file;
 
-use std::path::Path;
-
-use anyhow::Result;
+use anyhow::{Context as _, Result};
 use module_host::ModuleHost;
-use tracing::{info, warn};
+use nosqlmap_module_api::report::{
+    OBSERVATIONS_PROTOCOL, ObservationSummary, ReportInput,
+};
 
 use self::{discovery::run_discovery, exploration::run_exploration};
 use crate::{cli::Cli, session::SessionManager};
@@ -15,9 +15,7 @@ pub async fn run_scan_pipeline(
     args: &Cli,
     host: &ModuleHost,
     session_mgr: &mut SessionManager,
-    output_dir: &Path,
 ) -> Result<()> {
-    let url = args.target.url.as_ref().unwrap();
     if !host
         .wasm_modules
         .iter()
@@ -26,9 +24,8 @@ pub async fn run_scan_pipeline(
         anyhow::bail!("could not check target: no discovery module loaded");
     }
 
-    let mut entry_points = run_discovery(args, host).await;
-    session_mgr.session.entry_points.clone_from(&entry_points);
-    session_mgr.save()?;
+    session_mgr.begin_run()?;
+    let mut entry_points = run_discovery(args, host, session_mgr).await?;
 
     if let Some(p) = &args.injection.parameter {
         let allowed: std::collections::HashSet<_> =
@@ -39,51 +36,39 @@ pub async fn run_scan_pipeline(
         });
     }
 
-    if entry_points.is_empty() {
-        warn!("no entry points available for exploration; no checks performed");
-        return Ok(());
-    }
-
-    let (findings, checks) = run_exploration(args, host, entry_points).await;
-
-    let host_name = url::Url::parse(url)
-        .unwrap()
-        .host_str()
-        .unwrap_or("unknown")
-        .to_string();
-    let findings_path = output_dir.join(host_name).join("findings");
-
-    crate::report::print_report(&findings, &checks);
-    for f in findings {
-        let provider_id = &f.0.provider;
-        let mut repro_cmd = "repro not available".to_string();
-
-        if let Some((_, module)) = host
+    let result = if entry_points.is_empty() {
+        exploration::ExplorationResult::default()
+    } else {
+        run_exploration(args, host, entry_points).await
+    };
+    let mut observations = Vec::new();
+    for (producer, summaries) in result.observations {
+        let manifest = host
             .wasm_modules
             .iter()
-            .find(|(m, _)| &m.metadata.id == provider_id)
-        {
-            let payload_bytes = f.1.payload.as_bytes().to_vec();
-            if let Ok(Ok(cmd)) =
-                module.call_generate_repro(f.0.handle, payload_bytes).await
-            {
-                repro_cmd = cmd;
-            }
+            .find_map(|(manifest, _)| {
+                (manifest.metadata.id == producer).then_some(manifest)
+            })
+            .with_context(|| {
+                format!("missing manifest for observation producer {producer}")
+            })?;
+        if session_mgr.record_module_output(
+            manifest,
+            OBSERVATIONS_PROTOCOL,
+            &summaries,
+        )? {
+            let saved: Vec<ObservationSummary> =
+                session_mgr.module_output(manifest, OBSERVATIONS_PROTOCOL)?;
+            observations.extend(saved);
         }
-
-        crate::reproduce::save_reproduction_artifact(
-            output_dir, &f, url, &repro_cmd,
-        )?;
-        session_mgr.add_finding(f)?;
     }
-
-    if findings_path.is_dir()
-        && checks.iter().any(|check| {
-            matches!(check.outcome, exploration::CheckOutcome::Indicated)
-        })
-    {
-        info!("detailed reports saved to: {}", findings_path.display());
+    for finding in result.findings {
+        session_mgr.add_finding(finding)?;
     }
-
-    Ok(())
+    let input = ReportInput {
+        checks: result.checks,
+        observations,
+    };
+    session_mgr.record_report_input(&input)?;
+    crate::report::publish(host, session_mgr).await
 }

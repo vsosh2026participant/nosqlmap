@@ -1489,6 +1489,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "text-reporter"
+version = "0.0.1"
+dependencies = [
+ "nosqlmap-module-api",
+]
+
+[[package]]
 name = "thiserror"
 version = "1.0.69"
 source = "registry+https://github.com/rust-lang/crates.io-index"

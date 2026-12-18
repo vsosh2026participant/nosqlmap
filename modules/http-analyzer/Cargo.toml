@@ -23,6 +23,7 @@ name = "HTTP Protocol Analyzer"
 schema_version = 1
 capabilities = ["network"]
 can_discover = true
+produces = [{ protocol = "http.entry-points", version = 1 }]
 
 [package.metadata.nosqlmap.dependencies]
 nosqlmap = { version = "0.0.1" }

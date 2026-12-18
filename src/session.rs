@@ -3,11 +3,18 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use nosqlmap_module_api::discovery::EntryPoint;
+use nosqlmap_module::ModuleManifest;
+use nosqlmap_module_api::{
+    discovery::Observation,
+    report::{REPORT_INPUT_PROTOCOL, ReportInput, TEXT_REPORT_PROTOCOL},
+};
 use serde::{Deserialize, Serialize};
 use url::Url;
 
-use crate::pipeline::exploration::Finding;
+use crate::{
+    pipeline::exploration::Finding,
+    state::{CORE_PRODUCER, CoreState, PointDescription},
+};
 
 #[derive(Serialize, Deserialize, Debug, Default)]
 pub struct Session {
@@ -16,13 +23,14 @@ pub struct Session {
     pub method: String,
     #[serde(default)]
     reusable: bool,
-    pub entry_points: Vec<EntryPoint>,
-    pub findings: Vec<Finding>,
+    #[serde(default)]
+    state: CoreState,
+    findings: Vec<(PointDescription, Observation)>,
 }
 
 pub struct SessionManager {
     path: PathBuf,
-    pub session: Session,
+    session: Session,
 }
 
 impl SessionManager {
@@ -78,7 +86,80 @@ impl SessionManager {
         })
     }
 
-    pub fn save(&self) -> anyhow::Result<()> {
+    pub fn record_module_output(
+        &mut self,
+        producer: &ModuleManifest,
+        (protocol, version): (&str, u32),
+        payload: &impl Serialize,
+    ) -> anyhow::Result<bool> {
+        let id = producer.metadata.id;
+        if !producer
+            .metadata
+            .produces
+            .iter()
+            .any(|entry| entry.matches(protocol, version))
+        {
+            tracing::warn!(module = %id, protocol, version, "module output not stored: protocol not declared");
+            return Ok(false);
+        }
+        self.session
+            .state
+            .record(protocol, version, id.as_ref(), payload)?;
+        self.save()?;
+        Ok(true)
+    }
+
+    pub fn module_output<T: serde::de::DeserializeOwned>(
+        &self,
+        producer: &ModuleManifest,
+        (protocol, version): (&str, u32),
+    ) -> anyhow::Result<T> {
+        let payload = self.session.state.read(
+            protocol,
+            version,
+            producer.metadata.id.as_ref(),
+        )?;
+        Ok(T::deserialize(payload)?)
+    }
+
+    pub fn begin_run(&mut self) -> anyhow::Result<()> {
+        self.session.state = CoreState::default();
+        self.save()
+    }
+
+    pub fn record_report_input(
+        &mut self,
+        input: &ReportInput,
+    ) -> anyhow::Result<()> {
+        let (name, version) = REPORT_INPUT_PROTOCOL;
+        self.session
+            .state
+            .record(name, version, CORE_PRODUCER, input)?;
+        self.save()
+    }
+
+    pub fn report_input(&self) -> anyhow::Result<&serde_json::Value> {
+        let (name, version) = REPORT_INPUT_PROTOCOL;
+        self.session.state.read(name, version, CORE_PRODUCER)
+    }
+
+    pub fn record_rendered_report(
+        &mut self,
+        producer: &str,
+        document: &str,
+    ) -> anyhow::Result<()> {
+        let (name, version) = TEXT_REPORT_PROTOCOL;
+        self.session
+            .state
+            .record(name, version, producer, &document)?;
+        self.save()
+    }
+
+    pub fn report_path(&self) -> PathBuf {
+        self.path.with_file_name("report.txt")
+    }
+
+    fn save(&self) -> anyhow::Result<()> {
         use anyhow::Context as _;
         let data = serde_json::to_vec_pretty(&self.session)?;
         fs::write(&self.path, data)
@@ -92,7 +173,10 @@ impl SessionManager {
             .iter()
             .any(|f| f.1.title == finding.1.title && f.0.name == finding.0.name)
         {
-            self.session.findings.push(finding);
+            let (point, observation) = finding;
+            self.session
+                .findings
+                .push((PointDescription::from(&point), observation));
             self.save()?;
         }
         Ok(())
