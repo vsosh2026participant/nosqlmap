@@ -1,14 +1,23 @@
-use std::path::Path;
-
 use colored::*;
-use tracing::info;
 
 use crate::{
-    cli::{Cli, EntryPointExt},
-    pipeline::exploration::Finding,
+    cli::EntryPointExt,
+    pipeline::exploration::{CheckOutcome, CheckResult, Finding},
 };
 
-pub fn print_report(_args: &Cli, findings: Vec<Finding>, output_path: &Path) {
+pub fn print_report(findings: &[Finding], checks: &[CheckResult]) {
+    for check in checks {
+        let status = match &check.outcome {
+            CheckOutcome::Indicated => "indicators found".into(),
+            CheckOutcome::NoIndicators => "no indicators reported".into(),
+            CheckOutcome::NotChecked(reason) => {
+                format!("could not check: {reason}")
+            },
+        };
+        let module = check.module.as_deref().unwrap_or("no module");
+        println!("{} [{module}]: {status}", check.point);
+    }
+
     if !findings.is_empty() {
         println!("\n{}", "--- Findings ---".bold().yellow());
         for (ep, obs) in findings {
@@ -19,11 +28,5 @@ pub fn print_report(_args: &Cli, findings: Vec<Finding>, output_path: &Path) {
             println!("{}: {}", "Evidence".bold().blue(), obs.description);
             println!("---");
         }
-        info!(
-            "detailed reports saved to: {}",
-            output_path.to_string_lossy()
-        );
-    } else {
-        info!("scan completed. no vulnerabilities found.");
     }
 }

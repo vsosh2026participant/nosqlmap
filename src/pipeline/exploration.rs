@@ -6,18 +6,30 @@ use nosqlmap_module_api::{
     rmp_serde,
 };
 use tokio::task::JoinSet;
-use tracing::{error, info, warn};
+use tracing::{error, info};
 
 use super::discovery::format_error;
 use crate::cli::{Cli, EntryPointExt};
 
 pub type Finding = (EntryPoint, Observation);
 
+pub enum CheckOutcome {
+    Indicated,
+    NoIndicators,
+    NotChecked(String),
+}
+
+pub struct CheckResult {
+    pub point: String,
+    pub module: Option<String>,
+    pub outcome: CheckOutcome,
+}
+
 pub async fn run_exploration(
     args: &Cli,
     host: &ModuleHost,
     entry_points: Vec<EntryPoint>,
-) -> Vec<Finding> {
+) -> (Vec<Finding>, Vec<CheckResult>) {
     info!("Phase 2: Exploration. Testing vulnerabilities...");
 
     let mut join_set = JoinSet::new();
@@ -33,7 +45,7 @@ pub async fn run_exploration(
 
         join_set.spawn(async move {
             let mut findings = Vec::new();
-            let mut errors = Vec::new();
+            let mut checks = Vec::new();
 
             for (manifest, module) in modules.as_ref() {
                 if !manifest.metadata.can_explore { continue; }
@@ -42,7 +54,8 @@ pub async fn run_exploration(
                     tokio::time::sleep(tokio::time::Duration::from_secs_f64(d)).await;
                 }
 
-                match module.call_explore(ep_bytes.clone()).await {
+                let previous_count = findings.len();
+                let outcome = match module.call_explore(ep_bytes.clone()).await {
                     Ok(Ok(obs_bytes)) => {
                         if let Ok(observations) = rmp_serde::from_slice::<Vec<Observation>>(&obs_bytes) {
                             for obs in observations {
@@ -54,31 +67,49 @@ pub async fn run_exploration(
                                     findings.push((ep.clone(), obs));
                                 }
                             }
+                            if findings.len() > previous_count {
+                                CheckOutcome::Indicated
+                            } else {
+                                CheckOutcome::NoIndicators
+                            }
+                        } else {
+                            CheckOutcome::NotChecked("invalid module response".into())
                         }
                     }
-                    Ok(Err(err_bytes)) => {
-                        let err_msg = format_error(&err_bytes);
-                        if err_msg != "This module does not support exploration phase" && err_msg != "Not implemented" {
-                            errors.push(format!("module '{}': {}", manifest.metadata.id, err_msg));
-                        }
-                    }
-                    Err(e) => {
-                        errors.push(format!("module '{}' critical error: {}", manifest.metadata.id, e));
-                    }
-                }
+                    Ok(Err(err_bytes)) => CheckOutcome::NotChecked(format_error(&err_bytes)),
+                    Err(err) => CheckOutcome::NotChecked(err.to_string()),
+                };
+                checks.push(CheckResult {
+                    point: ep_name.clone(),
+                    module: Some(manifest.metadata.id.to_string()),
+                    outcome,
+                });
             }
-            (findings, errors)
+            if checks.is_empty() {
+                checks.push(CheckResult {
+                    point: ep_name,
+                    module: None,
+                    outcome: CheckOutcome::NotChecked("no exploration module loaded".into()),
+                });
+            }
+            (findings, checks)
         });
     }
 
     let mut total_findings = Vec::new();
+    let mut total_checks = Vec::new();
     while let Some(res) = join_set.join_next().await {
-        if let Ok((findings, errors)) = res {
-            for err in errors {
-                warn!("Exploration error: {}", err);
-            }
-            total_findings.extend(findings);
+        match res {
+            Ok((findings, checks)) => {
+                total_findings.extend(findings);
+                total_checks.extend(checks);
+            },
+            Err(err) => total_checks.push(CheckResult {
+                point: "unknown".into(),
+                module: None,
+                outcome: CheckOutcome::NotChecked(err.to_string()),
+            }),
         }
     }
-    total_findings
+    (total_findings, total_checks)
 }

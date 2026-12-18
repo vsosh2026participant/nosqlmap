@@ -126,7 +126,7 @@ pub struct General {
     #[arg(long, help_heading = "General")]
     pub flush_session: bool,
 
-    /// Ignore query results stored in session file
+    /// Start without loading saved session history
     #[arg(long, help_heading = "General")]
     pub fresh_queries: bool,
 

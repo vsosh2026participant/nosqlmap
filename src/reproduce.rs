@@ -7,7 +7,8 @@ pub fn save_reproduction_artifact(
     finding: &Finding,
     target_url: &str,
     repro_cmd: &str,
-) {
+) -> anyhow::Result<()> {
+    use anyhow::Context as _;
     let (ep, obs) = finding;
 
     let safe_title = obs.title.replace(|c: char| !c.is_alphanumeric(), "_");
@@ -22,17 +23,17 @@ pub fn save_reproduction_artifact(
         .join("findings")
         .join(finding_dir_name);
 
-    if let Err(e) = fs::create_dir_all(&findings_path) {
-        eprintln!("Failed to create findings directory: {}", e);
-        return;
-    }
+    fs::create_dir_all(&findings_path).with_context(|| {
+        format!("could not create {}", findings_path.display())
+    })?;
 
     let sh_path = findings_path.join("reproduce.sh");
     let sh_content = format!(
         "#!/bin/bash\n# Reproduction for: {}\n# Parameter: {}\n\n{}\n",
         obs.title, ep.name, repro_cmd
     );
-    let _ = fs::write(sh_path, sh_content);
+    fs::write(&sh_path, sh_content)
+        .with_context(|| format!("could not write {}", sh_path.display()))?;
 
     let md_path = findings_path.join("README.md");
     let mut md_content = format!(
@@ -77,5 +78,6 @@ pub fn save_reproduction_artifact(
         md_content.push_str("\n```\n");
     }
 
-    let _ = fs::write(md_path, md_content);
+    fs::write(&md_path, md_content)
+        .with_context(|| format!("could not write {}", md_path.display()))
 }

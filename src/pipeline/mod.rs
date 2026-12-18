@@ -9,7 +9,7 @@ use module_host::ModuleHost;
 use tracing::{info, warn};
 
 use self::{discovery::run_discovery, exploration::run_exploration};
-use crate::{cli::Cli, logger::ask_user_confirm, session::SessionManager};
+use crate::{cli::Cli, session::SessionManager};
 
 pub async fn run_scan_pipeline(
     args: &Cli,
@@ -17,56 +17,18 @@ pub async fn run_scan_pipeline(
     session_mgr: &mut SessionManager,
     output_dir: &Path,
 ) -> Result<()> {
-    info!("testing connection to the target URL");
     let url = args.target.url.as_ref().unwrap();
-
-    info!("testing if the target URL content is stable");
-    let res1 = host
-        .check_availability(
-            url,
-            &args.request.method,
-            &args.request.ignore_code,
-            args.request.timeout,
-            args.request.retries,
-        )
-        .await;
-    let res2 = host
-        .check_availability(
-            url,
-            &args.request.method,
-            &args.request.ignore_code,
-            args.request.timeout,
-            args.request.retries,
-        )
-        .await;
-
-    match (res1, res2) {
-        (Ok(_), Ok(_)) => info!("target URL content is stable"),
-        _ => {
-            warn!("target URL content appears to be unstable.");
-            if !ask_user_confirm(
-                "do you want to continue anyway?",
-                true,
-                args.general.batch,
-            ) {
-                return Ok(());
-            }
-        },
+    if !host
+        .wasm_modules
+        .iter()
+        .any(|(manifest, _)| manifest.metadata.can_discover)
+    {
+        anyhow::bail!("could not check target: no discovery module loaded");
     }
 
-    info!("checking if the target is protected by some kind of WAF/IPS");
-
-    let mut entry_points = if !session_mgr.session.entry_points.is_empty()
-        && !args.general.fresh_queries
-    {
-        info!("resuming scan from session file");
-        session_mgr.session.entry_points.clone()
-    } else {
-        let points = run_discovery(args, host).await;
-        session_mgr.session.entry_points = points.clone();
-        session_mgr.save();
-        points
-    };
+    let mut entry_points = run_discovery(args, host).await;
+    session_mgr.session.entry_points.clone_from(&entry_points);
+    session_mgr.save()?;
 
     if let Some(p) = &args.injection.parameter {
         let allowed: std::collections::HashSet<_> =
@@ -78,11 +40,11 @@ pub async fn run_scan_pipeline(
     }
 
     if entry_points.is_empty() {
-        warn!("no injectable entry points found.");
+        warn!("no entry points available for exploration; no checks performed");
         return Ok(());
     }
 
-    let findings = run_exploration(args, host, entry_points).await;
+    let (findings, checks) = run_exploration(args, host, entry_points).await;
 
     let host_name = url::Url::parse(url)
         .unwrap()
@@ -91,7 +53,8 @@ pub async fn run_scan_pipeline(
         .to_string();
     let findings_path = output_dir.join(host_name).join("findings");
 
-    for f in findings.clone() {
+    crate::report::print_report(&findings, &checks);
+    for f in findings {
         let provider_id = &f.0.provider;
         let mut repro_cmd = "repro not available".to_string();
 
@@ -110,11 +73,17 @@ pub async fn run_scan_pipeline(
 
         crate::reproduce::save_reproduction_artifact(
             output_dir, &f, url, &repro_cmd,
-        );
-        session_mgr.add_finding(f);
+        )?;
+        session_mgr.add_finding(f)?;
     }
 
-    crate::report::print_report(args, findings, &findings_path);
+    if findings_path.is_dir()
+        && checks.iter().any(|check| {
+            matches!(check.outcome, exploration::CheckOutcome::Indicated)
+        })
+    {
+        info!("detailed reports saved to: {}", findings_path.display());
+    }
 
     Ok(())
 }

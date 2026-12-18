@@ -79,8 +79,17 @@ async fn run_app(args: Cli, url: String) -> Result<()> {
             .join("nosqlmap")
     });
 
+    let resume = !args.general.flush_session
+        && !args.general.fresh_queries
+        && args.request.data.is_none()
+        && args.request.header.is_empty()
+        && args.request.cookie.is_none()
+        && args.request.user_agent.is_none()
+        && !args.request.random_agent
+        && args.detection.level == 1
+        && args.detection.risk == 1;
     let mut session_mgr =
-        SessionManager::init(&url, &output_dir, args.general.flush_session);
+        SessionManager::init(&url, &args.request.method, &output_dir, resume)?;
 
     let user_agent_policy = if let Some(ua) = &args.request.user_agent {
         UserAgentPolicy::Custom(ua.clone())
