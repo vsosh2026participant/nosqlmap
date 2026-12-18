@@ -118,7 +118,7 @@ pub struct Detection {
 
 #[derive(Args, Debug, Clone)]
 pub struct General {
-    /// Never ask for user input, use the default behavior
+    /// Use defaults for scan prompts. New module permissions still require approval.
     #[arg(long, help_heading = "General")]
     pub batch: bool,
 

@@ -74,28 +74,32 @@ impl ModuleHost {
         let mut finalized_modules = Vec::new();
         for (entry, mut manifest) in loaded_manifests {
             let allowed_path = entry.join("allowed_capabilities.toml");
-            let mut allowed: std::collections::HashSet<String> =
-                if let Ok(content) = std::fs::read_to_string(&allowed_path) {
-                    let table: toml::Table =
-                        toml::from_str(&content).unwrap_or_default();
-                    table
-                        .get("capabilities")
-                        .and_then(|v| v.as_array())
-                        .map(|arr| {
-                            arr.iter()
-                                .filter_map(|v| {
-                                    v.as_str().map(|s| s.to_string())
-                                })
-                                .collect()
-                        })
-                        .unwrap_or_default()
-                } else {
-                    std::collections::HashSet::new()
-                };
-
-            let mut new_allowed = false;
+            let mut decisions: toml::Table = match tokio::fs::read_to_string(&allowed_path).await {
+                Ok(content) => toml::from_str(&content).unwrap_or_else(|err| {
+                    tracing::warn!(path = %allowed_path.display(), %err, "invalid module capability decisions");
+                    toml::Table::new()
+                }),
+                Err(err) if err.kind() == std::io::ErrorKind::NotFound => toml::Table::new(),
+                Err(err) => {
+                    tracing::warn!(path = %allowed_path.display(), %err, "could not read module capability decisions");
+                    toml::Table::new()
+                }
+            };
+            let read_decisions = |key| -> std::collections::HashSet<String> {
+                decisions
+                    .get(key)
+                    .and_then(toml::Value::as_array)
+                    .into_iter()
+                    .flatten()
+                    .filter_map(toml::Value::as_str)
+                    .map(str::to_owned)
+                    .collect()
+            };
+            let mut allowed = read_decisions("capabilities");
+            let mut denied = read_decisions("denied");
+            let mut changed = false;
             for cap in &manifest.metadata.capabilities {
-                if !allowed.contains(cap) {
+                if !allowed.contains(cap) && !denied.contains(cap) {
                     use dialoguer::{Confirm, theme::ColorfulTheme};
                     println!(
                         "\n{} Module '{}' requests capability: {}",
@@ -103,33 +107,61 @@ impl ModuleHost {
                         manifest.metadata.id.as_ref().bold().cyan(),
                         cap.yellow()
                     );
-                    if Confirm::with_theme(&ColorfulTheme::default())
+                    match Confirm::with_theme(&ColorfulTheme::default())
                         .with_prompt("Do you want to grant this permission?")
-                        .default(true)
+                        .default(false)
                         .interact()
-                        .unwrap_or(false)
                     {
-                        allowed.insert(cap.clone());
-                        new_allowed = true;
+                        Ok(granted) => {
+                            if granted {
+                                allowed.insert(cap.clone());
+                            } else {
+                                denied.insert(cap.clone());
+                            }
+                            changed = true;
+                        },
+                        Err(err) => tracing::warn!(
+                            module = %manifest.metadata.id, capability = %cap, %err,
+                            "could not ask for module permission"
+                        ),
                     }
                 }
             }
 
-            if new_allowed {
-                let mut table = toml::Table::new();
-                let array: Vec<_> =
-                    allowed.iter().cloned().map(toml::Value::String).collect();
-                table.insert(
-                    "capabilities".to_string(),
-                    toml::Value::Array(array),
-                );
-                let _ = std::fs::write(
-                    &allowed_path,
-                    toml::to_string(&table).unwrap_or_default(),
-                );
+            if changed {
+                for (key, values) in
+                    [("capabilities", &allowed), ("denied", &denied)]
+                {
+                    let mut values: Vec<_> = values.iter().cloned().collect();
+                    values.sort_unstable();
+                    decisions.insert(
+                        key.to_owned(),
+                        toml::Value::Array(
+                            values
+                                .into_iter()
+                                .map(toml::Value::String)
+                                .collect(),
+                        ),
+                    );
+                }
+                match toml::to_string(&decisions) {
+                    Ok(content) => {
+                        if let Err(err) =
+                            tokio::fs::write(&allowed_path, content).await
+                        {
+                            tracing::warn!(path = %allowed_path.display(), %err, "could not save module capability decisions");
+                        }
+                    },
+                    Err(err) => {
+                        tracing::warn!(%err, "could not serialize module capability decisions")
+                    },
+                }
             }
 
-            manifest.metadata.capabilities = allowed;
+            manifest
+                .metadata
+                .capabilities
+                .retain(|cap| allowed.contains(cap) && !denied.contains(cap));
             finalized_modules.push((entry, Arc::new(manifest)));
         }
 

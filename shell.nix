@@ -1,14 +1,12 @@
-{
-  pkgs ?
-    import <nixpkgs> {
-      overlays = [
-        (import (builtins.fetchTarball "https://github.com/oxalica/rust-overlay/archive/master.tar.gz"))
-      ];
-    },
-}: let
+{pkgs ?
+  import <nixpkgs> {
+    overlays = [
+      (import (builtins.fetchTarball "https://github.com/oxalica/rust-overlay/archive/master.tar.gz"))
+    ];
+  }}: let
   packages = with pkgs; [
     (rust-bin.nightly.latest.default.override {
-      extensions = ["rust-src"];
+      extensions = ["rust-analyzer" "rust-src"];
       targets = ["wasm32-wasip2"];
     })
 
@@ -18,12 +16,13 @@
     cargo-udeps
     cargo-audit
     sqlmap
-    
-    (python3.withPackages (ps: with ps; [
-      matplotlib
-      pandas
-      tabulate
-    ]))
+
+    (python3.withPackages (ps:
+      with ps; [
+        matplotlib
+        pandas
+        tabulate
+      ]))
   ];
 
   libraries = with pkgs; [
