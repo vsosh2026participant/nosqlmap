@@ -12,11 +12,16 @@ use wasmtime::Store;
 
 use crate::wasm::{host::WasmHost, state::WasmState, wit::Module};
 
-#[derive(Clone)]
 pub struct WasmModule {
     pub(crate) tx: UnboundedSender<ModuleCall>,
     pub(crate) manifest: Arc<ModuleManifest>,
-    pub(crate) _task: Arc<JoinHandle<()>>,
+    pub(crate) task: JoinHandle<()>,
+}
+
+impl Drop for WasmModule {
+    fn drop(&mut self) {
+        self.task.abort();
+    }
 }
 
 pub(crate) type ModuleCall = Box<
@@ -24,7 +29,7 @@ pub(crate) type ModuleCall = Box<
         + for<'a> FnOnce(
             &'a mut Module,
             &'a mut Store<WasmState>,
-        ) -> BoxFuture<'a, ()>,
+        ) -> BoxFuture<'a, bool>,
 >;
 
 impl WasmModule {
@@ -50,16 +55,6 @@ impl WasmModule {
             .await
             .context(format!("reading wasm file, path: {path:?}"))?;
 
-        if let Some(exports) = &manifest.exports {
-            for function in &exports.functions {
-                wasm_host
-                    .functions
-                    .write()
-                    .await
-                    .insert((manifest.metadata.id, *function));
-            }
-        }
-
         wasm_host
             .load_module(wasm_bytes, manifest, user_agent)
             .await
@@ -76,7 +71,7 @@ impl WasmModule {
             + for<'a> FnOnce(
                 &'a mut Module,
                 &'a mut Store<WasmState>,
-            ) -> BoxFuture<'a, T>,
+            ) -> BoxFuture<'a, Result<T>>,
     {
         let (return_tx, return_rx) = oneshot::channel();
         let id = self.id();
@@ -86,7 +81,9 @@ impl WasmModule {
                     tracing::debug!("starting call to module {}", id);
                     let result = f(extension, store).await;
                     tracing::debug!("finished call to module {}", id);
-                    return_tx.send(result).ok();
+                    let healthy = result.is_ok();
+                    let _ = return_tx.send(result);
+                    healthy
                 }
                 .boxed()
             }))
@@ -102,7 +99,7 @@ impl WasmModule {
                 "wasm extension channel, extension {} (id {})",
                 self.manifest.metadata.name, self.manifest.metadata.id,
             )
-        })
+        })?
     }
 
     pub async fn call_discover(
@@ -118,7 +115,7 @@ impl WasmModule {
             }
             .boxed()
         })
-        .await?
+        .await
     }
 
     pub async fn call_explore(
@@ -134,7 +131,7 @@ impl WasmModule {
             }
             .boxed()
         })
-        .await?
+        .await
     }
 
     pub async fn call_generate_repro(
@@ -151,6 +148,6 @@ impl WasmModule {
             }
             .boxed()
         })
-        .await?
+        .await
     }
 }

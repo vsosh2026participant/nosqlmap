@@ -29,6 +29,12 @@ impl ModuleImports for WasmState {
             function_name,
         );
 
+        if module_id != Self::BUILTIN_FUNCTIONS_MODULE
+            && self.host.active_module(module_id).await.is_none()
+        {
+            return Ok(Err(RequestFunctionError::NotFound));
+        }
+
         Ok(self
             .host
             .functions
@@ -66,10 +72,8 @@ impl ModuleImports for WasmState {
         }
 
         self.host
-            .modules
-            .read()
+            .active_module(module_id)
             .await
-            .get(&module_id)
             .context(format!(
                 "while trying to find module with id {module_id}"
             ))?
@@ -90,10 +94,8 @@ impl ModuleImports for WasmState {
             nosqlmap_module_api::rmp_serde::to_vec(&(handle, payload)).unwrap();
 
         self.host
-            .modules
-            .read()
+            .active_module(provider_id)
             .await
-            .get(&provider_id)
             .context(format!(
                 "while trying to find provider module with id {provider_id}"
             ))?

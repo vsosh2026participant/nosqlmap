@@ -180,15 +180,25 @@ impl ModuleHost {
         let user_agent_clone = user_agent.clone();
         let instantiation_futures = finalized_modules
             .into_iter()
-            .filter(|(_, m)| m.check_dependencies(&available_versions).is_ok())
+            .filter(|(_, manifest)| {
+                if let Err(err) = manifest.check_dependencies(&available_versions) {
+                    tracing::warn!(module = %manifest.metadata.id, ?err, "module dependencies not satisfied");
+                    false
+                } else {
+                    true
+                }
+            })
             .map(|(entry, manifest)| {
                 let host = wasm_host.clone();
                 let ua = user_agent_clone.clone();
                 async move {
-                    let module = WasmModule::load(&entry, &manifest, host, ua)
-                        .await
-                        .ok()?;
-                    Some((manifest, module))
+                    match WasmModule::load(&entry, &manifest, host, ua).await {
+                        Ok(module) => Some((manifest, module)),
+                        Err(err) => {
+                            tracing::warn!(module = %manifest.metadata.id, path = %entry.display(), error = %format_args!("{err:#}"), "module failed to load");
+                            None
+                        },
+                    }
                 }
             });
 

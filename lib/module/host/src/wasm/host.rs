@@ -1,7 +1,7 @@
 use std::{
     borrow::Cow,
     collections::HashMap,
-    sync::{Arc, LazyLock, OnceLock},
+    sync::{Arc, LazyLock, OnceLock, Weak},
 };
 
 use anyhow::{Context as _, Result};
@@ -30,7 +30,7 @@ use crate::wasm::{
 pub struct WasmHost {
     engine: Engine,
     pub functions: RwLock<WasmFunctions>,
-    pub modules: Arc<RwLock<HashMap<Identifier, Arc<WasmModule>>>>,
+    modules: Arc<RwLock<HashMap<Identifier, Weak<WasmModule>>>>,
 }
 
 impl WasmHost {
@@ -44,6 +44,18 @@ impl WasmHost {
             functions: WasmFunctions::init(),
             modules: Arc::new(HashMap::new().into()),
         })
+    }
+
+    pub async fn active_module(
+        &self,
+        id: Identifier,
+    ) -> Option<Arc<WasmModule>> {
+        self.modules
+            .read()
+            .await
+            .get(&id)?
+            .upgrade()
+            .filter(|module| !module.tx.is_closed())
     }
 
     pub fn load_module(
@@ -101,31 +113,43 @@ impl WasmHost {
             let (tx, mut rx) = mpsc::unbounded::<ModuleCall>();
             let module_task = async move {
                 while let Some(call) = rx.next().await {
-                    (call)(&mut module, &mut store).await;
+                    if !(call)(&mut module, &mut store).await {
+                        break;
+                    }
                 }
             };
 
             anyhow::Ok((module_task, manifest.clone(), tx))
         };
 
-        let modules = self.modules.clone();
+        let host = self.clone();
         tokio::spawn(async move {
             let component = compile_task.await??;
 
             let (module_task, manifest, tx) = load_module(component).await?;
 
-            let task = Arc::new(tokio::spawn(module_task));
+            let id = manifest.metadata.id;
+            let mut modules = host.modules.write().await;
+            if id == WasmState::BUILTIN_FUNCTIONS_MODULE
+                || modules.get(&id).and_then(Weak::upgrade).is_some()
+            {
+                anyhow::bail!("duplicate or reserved module id: {id}");
+            }
+            if let Some(exports) = &manifest.exports {
+                let mut functions = host.functions.write().await;
+                for function in &exports.functions {
+                    functions.insert((id, *function));
+                }
+            }
+            let task = tokio::spawn(module_task);
 
             let module = Arc::new(WasmModule {
                 manifest: manifest.clone(),
                 tx,
-                _task: task,
+                task,
             });
 
-            modules
-                .write()
-                .await
-                .insert(manifest.metadata.id, module.clone());
+            modules.insert(id, Arc::downgrade(&module));
 
             Ok(module)
         })

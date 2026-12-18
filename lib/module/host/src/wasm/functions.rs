@@ -103,7 +103,7 @@ impl Module for WasmModule {
             }
             .boxed()
         })
-        .await?
+        .await
     }
 }
 
