@@ -3,7 +3,7 @@ use std::collections::HashMap;
 use module_host::ModuleHost;
 use nosqlmap_module_api::{
     discovery::{DiscoveryInput, DiscoveryOutput, EntryPoint},
-    report::ENTRY_POINTS_PROTOCOL,
+    report::HTTP_ENTRY_POINTS_PROTOCOL,
     rmp_serde,
 };
 use tracing::{info, warn};
@@ -59,7 +59,7 @@ pub async fn run_discovery(
                         .collect();
                     session.record_module_output(
                         manifest,
-                        ENTRY_POINTS_PROTOCOL,
+                        HTTP_ENTRY_POINTS_PROTOCOL,
                         &descriptions,
                     )?;
                     for mut ep in output.entry_points {

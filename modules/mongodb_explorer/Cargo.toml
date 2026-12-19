@@ -1,0 +1,16 @@
+[package]
+name = "nosqlmap-module-mongodb-explorer"
+version = "0.0.1"
+publish.workspace = true
+edition.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+nosqlmap-module-api.workspace = true
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+form_urlencoded = "1.2.1"
+futures = { workspace = true }
+rmp-serde.workspace = true

@@ -2,7 +2,7 @@ pub(crate) mod functions;
 mod host;
 mod http_registry;
 mod module;
-mod state;
+pub(super) mod state;
 mod wit;
 
 pub use host::WasmHost;

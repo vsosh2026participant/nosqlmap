@@ -1,4 +1,4 @@
-use std::{path::Path, sync::Arc};
+use std::sync::Arc;
 
 use anyhow::{Context as _, Result, anyhow};
 use futures::{
@@ -7,7 +7,7 @@ use futures::{
     future::BoxFuture,
 };
 use nosqlmap_module::ModuleManifest;
-use tokio::{fs::File, io::AsyncReadExt as _, task::JoinHandle};
+use tokio::task::JoinHandle;
 use wasmtime::Store;
 
 use crate::wasm::{host::WasmHost, state::WasmState, wit::Module};
@@ -38,23 +38,11 @@ impl WasmModule {
     }
 
     pub async fn load(
-        module_dir: &Path,
+        wasm_bytes: Arc<[u8]>,
         manifest: &Arc<ModuleManifest>,
         wasm_host: Arc<WasmHost>,
         user_agent: String,
     ) -> Result<Arc<Self>> {
-        let path = module_dir.join("module.wasm");
-
-        let mut wasm_file = File::open(&path)
-            .await
-            .context(format!("opening wasm file, path: {path:?}"))?;
-
-        let mut wasm_bytes = Vec::new();
-        wasm_file
-            .read_to_end(&mut wasm_bytes)
-            .await
-            .context(format!("reading wasm file, path: {path:?}"))?;
-
         wasm_host
             .load_module(wasm_bytes, manifest, user_agent)
             .await

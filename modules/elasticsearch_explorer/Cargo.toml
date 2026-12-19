@@ -1,0 +1,15 @@
+[package]
+name = "nosqlmap-module-elasticsearch-explorer"
+version = "0.0.1"
+publish.workspace = true
+edition.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+nosqlmap-module-api.workspace = true
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+rmp-serde.workspace = true
+futures = { workspace = true }

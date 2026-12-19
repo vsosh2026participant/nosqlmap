@@ -7,11 +7,14 @@ use url::Url;
 use crate::manifest::Identifier;
 
 #[derive(Debug, PartialEq, Eq, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct ModuleMetadata {
     pub id: Identifier,
     pub name: String,
     pub version: Version,
     pub schema_version: SchemaVersion,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub api_version: Option<Version>,
 
     #[serde(default)]
     pub description: Option<String>,
@@ -25,20 +28,17 @@ pub struct ModuleMetadata {
     pub can_discover: bool,
     #[serde(default)]
     pub can_explore: bool,
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub consumes: Vec<StateProtocol>,
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub produces: Vec<StateProtocol>,
 }
 
 #[derive(Debug, PartialEq, Eq, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct StateProtocol {
     pub protocol: String,
-    pub version: u32,
+    pub version: u8,
 }
 
 impl StateProtocol {
-    pub fn matches(&self, protocol: &str, version: u32) -> bool {
+    pub fn matches(&self, protocol: &str, version: u8) -> bool {
         self.protocol == protocol && self.version == version
     }
 }

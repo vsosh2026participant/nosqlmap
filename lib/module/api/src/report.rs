@@ -1,12 +1,13 @@
 use serde::{Deserialize, Serialize};
 
-use crate::Identifier;
+use crate::{operation, protocol};
 
-pub const RENDER_REPORT: Identifier = Identifier("render-report-v1");
-pub const REPORT_INPUT_PROTOCOL: (&str, u32) = ("scan-report", 1);
-pub const TEXT_REPORT_PROTOCOL: (&str, u32) = ("text-report", 1);
-pub const ENTRY_POINTS_PROTOCOL: (&str, u32) = ("http.entry-points", 1);
-pub const OBSERVATIONS_PROTOCOL: (&str, u32) = ("scan-observations", 1);
+operation!(RENDER_REPORT, v1);
+
+protocol!(SCAN_REPORT, v1);
+protocol!(TEXT_REPORT, v1);
+protocol!(HTTP_ENTRY_POINTS, v1);
+protocol!(SCAN_OBSERVATIONS, v1);
 
 #[derive(Serialize, Deserialize)]
 pub enum CheckOutcome {

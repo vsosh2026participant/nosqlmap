@@ -10,15 +10,11 @@ nosqlmap-module-api-proc-macros = { path = "./proc-macros" }
 nosqlmap-module.workspace = true
 
 anyhow.workspace = true
-reqwest.workspace = true
 rmp-serde.workspace = true
 serde.workspace = true
-regex = "1.10"
 
-derive_more = { version = "2.1", features = ["display"] }
-http = "1.4"
-http-serde = "2.1"
-thiserror = "2.0"
+bon = "3.10"
+regex = "1.10"
 wit-bindgen = { version = "0.50", features = ["async-spawn"] }
 
 [package.metadata.component]

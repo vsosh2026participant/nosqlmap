@@ -1,5 +1,6 @@
-parallel-compiler = true
+[registry]
+global-min-publish-age = "7 days"
 
 [build]
 target = "wasm32-wasip2"
-rustflags = ["-Z", "macro-backtrace"]
+rustflags = ["--cfg", "tokio_unstable", "-Z", "macro-backtrace"]

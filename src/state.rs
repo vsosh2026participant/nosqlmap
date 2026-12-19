@@ -12,7 +12,7 @@ pub struct CoreState(Vec<Record>);
 #[derive(Debug, Serialize, Deserialize)]
 struct Record {
     protocol: String,
-    version: u32,
+    version: u8,
     producer: String,
     payload: Value,
 }
@@ -44,7 +44,7 @@ impl CoreState {
     pub fn record(
         &mut self,
         protocol: &str,
-        version: u32,
+        version: u8,
         producer: &str,
         payload: &impl Serialize,
     ) -> anyhow::Result<()> {
@@ -69,7 +69,7 @@ impl CoreState {
     pub fn read(
         &self,
         protocol: &str,
-        version: u32,
+        version: u8,
         producer: &str,
     ) -> anyhow::Result<&Value> {
         let mut available =

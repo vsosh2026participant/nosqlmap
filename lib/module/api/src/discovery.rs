@@ -1,9 +1,20 @@
 use nosqlmap_module::manifest::Identifier;
 use serde::{Deserialize, Serialize};
 
-pub const INJECTION_FUNCTION_NAME: &str = "nosqlmap:injection";
+pub const INJECTION_FUNCTION: Identifier =
+    Identifier("nosqlmap:injection");
+pub const INJECTION_FUNCTION_NAME: &str =
+    INJECTION_FUNCTION.0;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    Serialize,
+    Deserialize,
+)]
 pub enum EntryPointType {
     UrlParameter,
     JsonField,
@@ -61,9 +72,11 @@ impl GenericResponse {
 
         fn strip_dynamic(s: &str) -> String {
             let s = s.to_lowercase();
-            let s = regex::Regex::new(r"\d{4}-\d{2}-\d{2}t\d{2}:\d{2}:\d{2}")
-                .unwrap()
-                .replace_all(&s, "TIMESTAMP");
+            let s = regex::Regex::new(
+                r"\d{4}-\d{2}-\d{2}t\d{2}:\d{2}:\d{2}",
+            )
+            .unwrap()
+            .replace_all(&s, "TIMESTAMP");
             let s = regex::Regex::new(
                 r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}",
             )
@@ -105,7 +118,8 @@ impl GenericResponse {
         ];
 
         for trigger in triggers {
-            if s1.contains(trigger) != s2.contains(trigger) {
+            if s1.contains(trigger) != s2.contains(trigger)
+            {
                 return false;
             }
         }
@@ -133,11 +147,8 @@ impl GenericResponse {
         }
 
         let diff = (len1 - len2).abs();
-        if (diff / len1.max(len2)) > 0.05 {
-            return false;
-        }
 
-        true
+        (diff / len1.max(len2)) <= 0.05
     }
 }
 
@@ -166,7 +177,8 @@ impl TestCase {
     ) -> Observation {
         Observation {
             title: self.title.clone(),
-            payload: String::from_utf8_lossy(&self.payload).to_string(),
+            payload: String::from_utf8_lossy(&self.payload)
+                .to_string(),
             description: format!(
                 "{} (Status: {})",
                 self.description, response.status

@@ -6,7 +6,7 @@ use std::{
 use nosqlmap_module::ModuleManifest;
 use nosqlmap_module_api::{
     discovery::Observation,
-    report::{REPORT_INPUT_PROTOCOL, ReportInput, TEXT_REPORT_PROTOCOL},
+    report::{ReportInput, SCAN_REPORT_PROTOCOL, TEXT_REPORT_PROTOCOL},
 };
 use serde::{Deserialize, Serialize};
 use url::Url;
@@ -89,12 +89,11 @@ impl SessionManager {
     pub fn record_module_output(
         &mut self,
         producer: &ModuleManifest,
-        (protocol, version): (&str, u32),
+        (protocol, version): (&str, u8),
         payload: &impl Serialize,
     ) -> anyhow::Result<bool> {
         let id = producer.metadata.id;
         if !producer
-            .metadata
             .produces
             .iter()
             .any(|entry| entry.matches(protocol, version))
@@ -112,7 +111,7 @@ impl SessionManager {
     pub fn module_output<T: serde::de::DeserializeOwned>(
         &self,
         producer: &ModuleManifest,
-        (protocol, version): (&str, u32),
+        (protocol, version): (&str, u8),
     ) -> anyhow::Result<T> {
         let payload = self.session.state.read(
             protocol,
@@ -131,7 +130,7 @@ impl SessionManager {
         &mut self,
         input: &ReportInput,
     ) -> anyhow::Result<()> {
-        let (name, version) = REPORT_INPUT_PROTOCOL;
+        let (name, version) = SCAN_REPORT_PROTOCOL;
         self.session
             .state
             .record(name, version, CORE_PRODUCER, input)?;
@@ -139,7 +138,7 @@ impl SessionManager {
     }
 
     pub fn report_input(&self) -> anyhow::Result<&serde_json::Value> {
-        let (name, version) = REPORT_INPUT_PROTOCOL;
+        let (name, version) = SCAN_REPORT_PROTOCOL;
         self.session.state.read(name, version, CORE_PRODUCER)
     }
 

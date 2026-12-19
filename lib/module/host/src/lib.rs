@@ -2,12 +2,13 @@ use std::{path::Path, sync::Arc, time::Instant};
 
 use colored::Colorize;
 use futures::future::join_all;
-use nosqlmap_module::{ModuleManifest, manifest::Identifier};
-use tokio::{fs::File, io::AsyncReadExt as _};
+use nosqlmap_module::ModuleManifest;
 use tracing::info;
 
 use crate::wasm::{WasmHost, WasmModule};
 
+mod dependencies;
+mod embedded_manifest;
 mod logger;
 mod user_agents;
 mod wasm;
@@ -57,12 +58,13 @@ impl ModuleHost {
         }
 
         let manifest_futures = entries.into_iter().map(|entry| async move {
-            let manifest_path = entry.join(ModuleManifest::FILE_NAME);
-            let mut file = File::open(manifest_path).await.ok()?;
-            let mut buf = Vec::new();
-            file.read_to_end(&mut buf).await.ok()?;
-            let manifest: ModuleManifest = toml::from_slice(&buf).ok()?;
-            Some((entry, manifest))
+            match embedded_manifest::read_artifact(&entry).await {
+                Ok((manifest, wasm)) => Some((entry, manifest, wasm)),
+                Err(error) => {
+                    tracing::warn!(path = %entry.display(), error = %format_args!("{error:#}"), "module metadata rejected");
+                    None
+                },
+            }
         });
 
         let mut loaded_manifests = Vec::new();
@@ -72,7 +74,7 @@ impl ModuleHost {
         }
 
         let mut finalized_modules = Vec::new();
-        for (entry, mut manifest) in loaded_manifests {
+        for (entry, mut manifest, wasm) in loaded_manifests {
             let allowed_path = entry.join("allowed_capabilities.toml");
             let mut decisions: toml::Table = match tokio::fs::read_to_string(&allowed_path).await {
                 Ok(content) => toml::from_str(&content).unwrap_or_else(|err| {
@@ -162,51 +164,17 @@ impl ModuleHost {
                 .metadata
                 .capabilities
                 .retain(|cap| allowed.contains(cap) && !denied.contains(cap));
-            finalized_modules.push((entry, Arc::new(manifest)));
+            finalized_modules.push((entry, Arc::new(manifest), wasm));
         }
 
         let wasm_host = WasmHost::new();
 
-        let mut available_versions: std::collections::BTreeMap<_, _> =
-            finalized_modules
-                .iter()
-                .map(|(_, m)| (m.metadata.id, m.metadata.version.clone()))
-                .collect();
-        available_versions.insert(
-            Identifier::from("nosqlmap"),
-            semver::Version::new(0, 0, 1),
-        );
-
-        let user_agent_clone = user_agent.clone();
-        let instantiation_futures = finalized_modules
-            .into_iter()
-            .filter(|(_, manifest)| {
-                if let Err(err) = manifest.check_dependencies(&available_versions) {
-                    tracing::warn!(module = %manifest.metadata.id, ?err, "module dependencies not satisfied");
-                    false
-                } else {
-                    true
-                }
-            })
-            .map(|(entry, manifest)| {
-                let host = wasm_host.clone();
-                let ua = user_agent_clone.clone();
-                async move {
-                    match WasmModule::load(&entry, &manifest, host, ua).await {
-                        Ok(module) => Some((manifest, module)),
-                        Err(err) => {
-                            tracing::warn!(module = %manifest.metadata.id, path = %entry.display(), error = %format_args!("{err:#}"), "module failed to load");
-                            None
-                        },
-                    }
-                }
-            });
-
-        let wasm_modules: Vec<_> = join_all(instantiation_futures)
-            .await
-            .into_iter()
-            .flatten()
-            .collect();
+        let wasm_modules = dependencies::load_modules(
+            finalized_modules,
+            &wasm_host,
+            &user_agent,
+        )
+        .await;
 
         let elapsed = start_time.elapsed();
         info!("loaded {} module(s) in {:.2?}", wasm_modules.len(), elapsed);
@@ -216,6 +184,13 @@ impl ModuleHost {
             wasm_modules,
             user_agent,
         }
+    }
+
+    pub fn report_renderer(&self) -> Option<(&ModuleManifest, &WasmModule)> {
+        self.wasm_modules.iter().find_map(|(manifest, module)| {
+            dependencies::is_report_renderer(manifest)
+                .then_some((manifest.as_ref(), module.as_ref()))
+        })
     }
 
     pub async fn check_availability(

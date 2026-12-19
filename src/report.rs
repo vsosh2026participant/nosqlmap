@@ -3,7 +3,7 @@ use std::fs;
 use anyhow::{Context as _, Result};
 use module_host::ModuleHost;
 use nosqlmap_module_api::{
-    report::{RENDER_REPORT, REPORT_INPUT_PROTOCOL, TEXT_REPORT_PROTOCOL},
+    report::{RENDER_REPORT, SCAN_REPORT_PROTOCOL, TEXT_REPORT_PROTOCOL},
     rmp_serde,
 };
 
@@ -13,27 +13,9 @@ pub async fn publish(
     host: &ModuleHost,
     session: &mut SessionManager,
 ) -> Result<()> {
-    let (input_name, input_version) = REPORT_INPUT_PROTOCOL;
+    let (input_name, input_version) = SCAN_REPORT_PROTOCOL;
     let (output_name, output_version) = TEXT_REPORT_PROTOCOL;
-    let mut renderers = host.wasm_modules.iter().filter(|(manifest, _)| {
-        !manifest.metadata.can_discover
-            && !manifest.metadata.can_explore
-            && manifest.metadata.capabilities.is_empty()
-            && manifest
-                .metadata
-                .consumes
-                .iter()
-                .any(|entry| entry.matches(input_name, input_version))
-            && manifest
-                .metadata
-                .produces
-                .iter()
-                .any(|entry| entry.matches(output_name, output_version))
-            && manifest.exports.as_ref().is_some_and(|exports| {
-                exports.functions.contains(&RENDER_REPORT)
-            })
-    });
-    let Some((manifest, renderer)) = renderers.next() else {
+    let Some((manifest, renderer)) = host.report_renderer() else {
         tracing::warn!(
             input_name,
             input_version,
@@ -43,10 +25,6 @@ pub async fn publish(
         );
         return Ok(());
     };
-    anyhow::ensure!(
-        renderers.next().is_none(),
-        "multiple compatible Wasm report modules"
-    );
     let document = renderer
         .call_function(RENDER_REPORT, session.report_input()?)
         .await?

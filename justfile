@@ -14,22 +14,7 @@ run-all-tests: build-all up-all
     python3 scripts/manage_services.py down
 
 build-modules:
-    cd modules && cargo build --profile bundle
-    mkdir -p ~/.config/nosqlmap/modules/http-analyzer
-    mkdir -p ~/.config/nosqlmap/modules/mongodb-explorer
-    mkdir -p ~/.config/nosqlmap/modules/redis-explorer
-    mkdir -p ~/.config/nosqlmap/modules/cassandra-explorer
-    mkdir -p ~/.config/nosqlmap/modules/elasticsearch-explorer
-    cp modules/target/wasm32-wasip2/bundle/http_analyzer.wasm ~/.config/nosqlmap/modules/http-analyzer/module.wasm
-    cp modules/target/nosqlmap-module/http-analyzer/manifest.toml ~/.config/nosqlmap/modules/http-analyzer/manifest.toml
-    cp modules/target/wasm32-wasip2/bundle/mongodb_explorer.wasm ~/.config/nosqlmap/modules/mongodb-explorer/module.wasm
-    cp modules/target/nosqlmap-module/mongodb-explorer/manifest.toml ~/.config/nosqlmap/modules/mongodb-explorer/manifest.toml
-    cp modules/target/wasm32-wasip2/bundle/redis_explorer.wasm ~/.config/nosqlmap/modules/redis-explorer/module.wasm
-    cp modules/target/nosqlmap-module/redis-explorer/manifest.toml ~/.config/nosqlmap/modules/redis-explorer/manifest.toml
-    cp modules/target/wasm32-wasip2/bundle/cassandra_explorer.wasm ~/.config/nosqlmap/modules/cassandra-explorer/module.wasm
-    cp modules/target/nosqlmap-module/cassandra-explorer/manifest.toml ~/.config/nosqlmap/modules/cassandra-explorer/manifest.toml
-    cp modules/target/wasm32-wasip2/bundle/elasticsearch_explorer.wasm ~/.config/nosqlmap/modules/elasticsearch-explorer/module.wasm
-    cp modules/target/nosqlmap-module/elasticsearch-explorer/manifest.toml ~/.config/nosqlmap/modules/elasticsearch-explorer/manifest.toml
+    cd modules && cargo build --profile release
 
 clean-config:
     rm -rf ~/.config/nosqlmap/modules/*

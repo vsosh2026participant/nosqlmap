@@ -60,7 +60,7 @@ impl WasmHost {
 
     pub fn load_module(
         self: &Arc<Self>,
-        wasm_bytes: Vec<u8>,
+        wasm_bytes: Arc<[u8]>,
         manifest: &Arc<ModuleManifest>,
         user_agent: String,
     ) -> JoinHandle<Result<Arc<WasmModule>>> {

@@ -1,4 +1,12 @@
-parallel-compiler = true
+[registry]
+global-min-publish-age = "7 days"
 
 [build]
-rustflags = ["-Z", "macro-backtrace"]
+rustflags = [
+  "--cfg",
+  "tokio_unstable",
+  "-Z",
+  "macro-backtrace",
+  "-Zunstable-options",
+  "--jobs-frontend=8",
+]

@@ -5,7 +5,7 @@ pub mod request_file;
 use anyhow::{Context as _, Result};
 use module_host::ModuleHost;
 use nosqlmap_module_api::report::{
-    OBSERVATIONS_PROTOCOL, ObservationSummary, ReportInput,
+    ObservationSummary, ReportInput, SCAN_OBSERVATIONS_PROTOCOL,
 };
 
 use self::{discovery::run_discovery, exploration::run_exploration};
@@ -54,11 +54,11 @@ pub async fn run_scan_pipeline(
             })?;
         if session_mgr.record_module_output(
             manifest,
-            OBSERVATIONS_PROTOCOL,
+            SCAN_OBSERVATIONS_PROTOCOL,
             &summaries,
         )? {
-            let saved: Vec<ObservationSummary> =
-                session_mgr.module_output(manifest, OBSERVATIONS_PROTOCOL)?;
+            let saved: Vec<ObservationSummary> = session_mgr
+                .module_output(manifest, SCAN_OBSERVATIONS_PROTOCOL)?;
             observations.extend(saved);
         }
     }

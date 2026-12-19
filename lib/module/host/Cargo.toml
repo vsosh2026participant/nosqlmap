@@ -11,22 +11,20 @@ nosqlmap-module-api.workspace = true
 
 anyhow.workspace = true
 async-trait.workspace = true
+dialoguer.workspace = true
 futures.workspace = true
-reqwest = { version = "0.12", features = ["json"] }
 semver.workspace = true
 serde.workspace = true
 colored.workspace = true
+rand.workspace = true
 tokio.workspace = true
 toml.workspace = true
 tracing.workspace = true
 
-dialoguer.workspace = true
-indicatif.workspace = true
-rand.workspace = true
 
 moka = { version = "0.12", features = ["sync"] }
-rustls = { version = "0.23" }
-tokio-rustls = { version = "0.26" }
+reqwest = { version = "0.12", features = ["json"] }
+tempfile = "3"
 wasmtime = { version = "40.0", default-features = false, features = [
   "async",
   "demangle",
@@ -38,7 +36,7 @@ wasmtime = { version = "40.0", default-features = false, features = [
   "parallel-compilation",
 ] }
 wasmtime-wasi = "40.0"
-webpki-roots = "1.0"
+wasmparser = "0.243"
 
 [lints]
 workspace = true
